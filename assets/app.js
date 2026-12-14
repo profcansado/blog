@@ -210,4 +210,1266 @@ if(luzes.length){
   }));
   full.addEventListener("click",()=>full.classList.remove("aberto"));
 }
+
+/* ================= v2 ================= */
+const reduzMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const escHtml = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- modo escuro ---------- */
+const btnTema = $("#alternar-tema");
+function pintaTema(){
+  const escuro = document.documentElement.dataset.tema === "escuro";
+  if(btnTema){ btnTema.textContent = escuro ? "☀️" : "🌙";
+    btnTema.setAttribute("aria-pressed", escuro ? "true" : "false"); }
+}
+if(btnTema) btnTema.addEventListener("click", () => {
+  const escuro = document.documentElement.dataset.tema === "escuro";
+  if(escuro){ delete document.documentElement.dataset.tema; localStorage.setItem("pc-tema","claro"); }
+  else { document.documentElement.dataset.tema = "escuro"; localStorage.setItem("pc-tema","escuro"); }
+  pintaTema();
+});
+pintaTema();
+
+/* ---------- PWA: service worker ---------- */
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  const script = document.querySelector('script[src$="assets/app.js"]');
+  const prefixo = script ? script.getAttribute("src").replace("assets/app.js","") : "";
+  addEventListener("load", () => {
+    navigator.serviceWorker.register(prefixo + "sw.js").catch(()=>{});
+  });
+}
+
+/* ---------- busca: autocomplete, atalho "/", ?q=, tags ---------- */
+const campoBusca = $("#busca");
+if(campoBusca && window.BUSCA_INDEX){
+  const caixa = $("#busca-sugestoes");
+  let indiceAtivo = -1, sugestoesAtuais = [];
+  const fecha = () => { caixa.classList.add("oculto"); caixa.innerHTML = "";
+    campoBusca.setAttribute("aria-expanded","false"); indiceAtivo = -1; };
+  function mostra(){
+    const q = norm(campoBusca.value.trim());
+    if(q.length < 2){ fecha(); return; }
+    sugestoesAtuais = window.BUSCA_INDEX.filter(p =>
+      norm(p.titulo).includes(q) || norm(p.secao).includes(q) ||
+      (p.tags||[]).some(t => norm(t).includes(q))).slice(0, 7);
+    if(!sugestoesAtuais.length){ fecha(); return; }
+    caixa.innerHTML = sugestoesAtuais.map((p,i) =>
+      '<a role="option" data-i="'+i+'" href="'+p.url+'"><strong>'+escHtml(p.titulo)+
+      '</strong><span>'+escHtml(p.secao)+'</span></a>').join("");
+    caixa.classList.remove("oculto");
+    campoBusca.setAttribute("aria-expanded","true");
+    indiceAtivo = -1;
+  }
+  campoBusca.addEventListener("input", mostra);
+  campoBusca.addEventListener("focus", mostra);
+  campoBusca.addEventListener("keydown", e => {
+    const itens = $$("a", caixa);
+    if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+      e.preventDefault();
+      indiceAtivo = e.key === "ArrowDown"
+        ? Math.min(itens.length - 1, indiceAtivo + 1)
+        : Math.max(-1, indiceAtivo - 1);
+      itens.forEach((a,i) => a.classList.toggle("ativa", i === indiceAtivo));
+    } else if(e.key === "Enter" && indiceAtivo >= 0 && sugestoesAtuais[indiceAtivo]){
+      e.preventDefault(); location.href = sugestoesAtuais[indiceAtivo].url;
+    } else if(e.key === "Escape"){ fecha(); }
+  });
+  document.addEventListener("click", e => {
+    if(!e.target.closest(".busca-wrap")) fecha();
+  });
+  const qParam = new URLSearchParams(location.search).get("q");
+  if(qParam){ campoBusca.value = qParam;
+    campoBusca.dispatchEvent(new Event("input", {bubbles:true})); }
+}
+document.addEventListener("keydown", e => {
+  if(e.key === "/" && campoBusca &&
+     !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+    e.preventDefault(); campoBusca.focus(); campoBusca.scrollIntoView({block:"center"});
+  }
+});
+$$(".tag[data-tag]").forEach(tag => tag.addEventListener("click", () => {
+  if(campoBusca){
+    campoBusca.value = tag.dataset.tag;
+    campoBusca.dispatchEvent(new Event("input", {bubbles:true}));
+    campoBusca.scrollIntoView({block:"center"});
+  } else {
+    const script = document.querySelector('script[src$="assets/app.js"]');
+    const prefixo = script ? script.getAttribute("src").replace("assets/app.js","") : "";
+    location.href = prefixo + "index.html?q=" + encodeURIComponent(tag.dataset.tag);
+  }
+}));
+
+/* ---------- kit da semana ---------- */
+const CHAVE_KIT = "pc-kit";
+const DIAS = ["seg","ter","qua","qui","sex"];
+const DIA_NOME = {seg:"Segunda",ter:"Terça",qua:"Quarta",qui:"Quinta",sex:"Sexta"};
+const lerKit = () => { try { return JSON.parse(localStorage.getItem(CHAVE_KIT)) || []; } catch(e){ return []; } };
+const salvarKit = k => { localStorage.setItem(CHAVE_KIT, JSON.stringify(k)); pintaContadorKit(); };
+function pintaContadorKit(){
+  const n = lerKit().length;
+  $$('nav.menu a[href$="kit.html"]').forEach(a => {
+    a.innerHTML = "🧺 Kit da Semana" + (n ? ' <span class="kit-badge">'+n+"</span>" : "");
+  });
+}
+pintaContadorKit();
+function pintaBotoesKit(){
+  const slugs = lerKit().map(i => i.slug);
+  $$("[data-kit-add]").forEach(b => {
+    const dentro = slugs.includes(b.dataset.slug);
+    b.textContent = dentro ? "✓ No kit da semana" : "🧺 Adicionar ao kit";
+    b.classList.toggle("no-kit", dentro);
+    b.setAttribute("aria-pressed", dentro ? "true" : "false");
+  });
+}
+$$("[data-kit-add]").forEach(btn => btn.addEventListener("click", () => {
+  let kit = lerKit();
+  if(kit.some(i => i.slug === btn.dataset.slug)){
+    kit = kit.filter(i => i.slug !== btn.dataset.slug);
+  } else {
+    const usados = new Set(kit.map(i => i.dia));
+    const dia = DIAS.find(d => !usados.has(d)) || "seg";
+    kit.push({slug: btn.dataset.slug, titulo: btn.dataset.titulo,
+              url: btn.dataset.url.replace(/^(\.\.\/)+/, ""),
+              tempo: parseInt(btn.dataset.tempo || "15", 10), dia});
+  }
+  salvarKit(kit); pintaBotoesKit();
+  if($("#kit-grade")) desenhaKit();
+}));
+pintaBotoesKit();
+
+function desenhaKit(){
+  const grade = $("#kit-grade"); if(!grade) return;
+  const kit = lerKit();
+  const resumo = $("#kit-resumo");
+  if(resumo) resumo.textContent = kit.length
+    ? kit.length + " dinâmica(s) no kit · " + kit.reduce((s,i)=>s+i.tempo,0) + " min no total da semana"
+    : "Kit vazio por enquanto — adicione dinâmicas pelo botão 🧺 nos cards.";
+  grade.innerHTML = DIAS.map(dia => {
+    const itens = kit.map((item, idx) => ({item, idx})).filter(x => x.item.dia === dia);
+    const total = itens.reduce((s,x)=>s+x.item.tempo,0);
+    return '<section class="kit-dia" data-dia="'+dia+'"><h2>'+DIA_NOME[dia]+
+      (total ? ' <span class="kit-total">'+total+' min</span>' : "") + '</h2>' +
+      (itens.length ? itens.map(({item, idx}) =>
+        '<article class="kit-item"><a href="'+item.url+'">'+escHtml(item.titulo)+'</a>'+
+        '<span class="kit-meta">⏱ '+item.tempo+' min</span>'+
+        '<label>Dia <select data-kit-dia="'+idx+'">' +
+          DIAS.map(d => '<option value="'+d+'"'+(d===item.dia?" selected":"")+'>'+DIA_NOME[d]+'</option>').join("") +
+        '</select></label>'+
+        '<span class="kit-botoes">'+
+        '<button type="button" data-kit-sobe="'+idx+'" aria-label="Subir">↑</button>'+
+        '<button type="button" data-kit-desce="'+idx+'" aria-label="Descer">↓</button>'+
+        '<button type="button" data-kit-remove="'+idx+'" aria-label="Remover do kit">✕</button>'+
+        '</span></article>').join("")
+      : '<p class="kit-vazio">Nada aqui ainda.</p>') + '</section>';
+  }).join("");
+  $$("[data-kit-dia]", grade).forEach(sel => sel.addEventListener("change", () => {
+    const kit2 = lerKit(); kit2[+sel.dataset.kitDia].dia = sel.value;
+    salvarKit(kit2); desenhaKit();
+  }));
+  $$("[data-kit-remove]", grade).forEach(b => b.addEventListener("click", () => {
+    const kit2 = lerKit(); kit2.splice(+b.dataset.kitRemove, 1);
+    salvarKit(kit2); desenhaKit(); pintaBotoesKit();
+  }));
+  const move = (idx, delta) => {
+    const kit2 = lerKit(); const j = idx + delta;
+    if(j < 0 || j >= kit2.length) return;
+    [kit2[idx], kit2[j]] = [kit2[j], kit2[idx]];
+    salvarKit(kit2); desenhaKit();
+  };
+  $$("[data-kit-sobe]", grade).forEach(b => b.addEventListener("click", () => move(+b.dataset.kitSobe, -1)));
+  $$("[data-kit-desce]", grade).forEach(b => b.addEventListener("click", () => move(+b.dataset.kitDesce, 1)));
+}
+if($("#kit-grade")){
+  desenhaKit();
+  const imp = $("#kit-imprimir");
+  if(imp) imp.addEventListener("click", () => { document.body.classList.add("imprimir-kit"); print();
+    setTimeout(()=>document.body.classList.remove("imprimir-kit"), 500); });
+  const lim = $("#kit-limpar");
+  if(lim) lim.addEventListener("click", () => { salvarKit([]); desenhaKit(); pintaBotoesKit(); });
+}
+
+/* ---------- contadores animados + artigo do dia + revelar ao rolar ---------- */
+const contadores = $$("[data-contador]");
+if(contadores.length){
+  const anima = el => {
+    const alvo = parseInt(el.dataset.contador, 10);
+    if(reduzMovimento){ el.textContent = alvo.toLocaleString("pt-BR"); return; }
+    const ini = performance.now(), dur = 1100;
+    const passo = t => {
+      const p = Math.min(1, (t - ini) / dur);
+      el.textContent = Math.round(alvo * (1 - Math.pow(1 - p, 3))).toLocaleString("pt-BR");
+      if(p < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if(e.isIntersecting){ anima(e.target); io.unobserve(e.target); }
+  }), {threshold:.4});
+  contadores.forEach(c => io.observe(c));
+}
+const destaqueDia = $("#artigo-do-dia");
+if(destaqueDia && window.TODOS_POSTS && window.TODOS_POSTS.length){
+  const hoje = new Date();
+  const semente = hoje.getFullYear()*372 + (hoje.getMonth()+1)*31 + hoje.getDate();
+  const p = window.TODOS_POSTS[semente % window.TODOS_POSTS.length];
+  destaqueDia.innerHTML =
+    '<span class="etiqueta" style="background:'+p.cor+'">⭐ Artigo do dia · '+escHtml(p.secaoNome)+'</span>'+
+    '<h2><a href="'+p.url+'">'+escHtml(p.titulo)+'</a></h2><p>'+escHtml(p.resumo)+'</p>'+
+    '<a class="btn btn-amarelo" href="'+p.url+'">Ler agora</a>';
+}
+if(!reduzMovimento && "IntersectionObserver" in window){
+  const alvos = $$(".card, .secao-bloco, .venda, .ferr, .quiz-teaser, .destaque-dia");
+  alvos.forEach(a => a.classList.add("revelar"));
+  const io2 = new IntersectionObserver(es => es.forEach(e => {
+    if(e.isIntersecting){ e.target.classList.add("visivel"); io2.unobserve(e.target); }
+  }), {threshold:.08});
+  alvos.forEach(a => io2.observe(a));
+  setTimeout(() => alvos.forEach(a => {
+    const r = a.getBoundingClientRect();
+    if(r.top < innerHeight && r.bottom > 0) a.classList.add("visivel");
+  }), 900);
+}
+
+/* ---------- sumário automático do artigo (TOC + scrollspy) ---------- */
+const toc = $("#toc");
+if(toc && texto){
+  const titulos = $$("h2, h3", texto);
+  if(titulos.length >= 3){
+    titulos.forEach((h,i) => { h.id = "secao-" + i; });
+    toc.innerHTML = "<strong>Neste artigo</strong><ol>" + titulos.map((h,i) =>
+      '<li class="'+(h.tagName==="H3"?"sub":"")+'"><a href="#secao-'+i+'" data-toc="'+i+'">'+
+      escHtml(h.textContent)+"</a></li>").join("") + "</ol>";
+    toc.classList.remove("oculto");
+    const links = $$("[data-toc]", toc);
+    const io3 = new IntersectionObserver(es => es.forEach(e => {
+      if(e.isIntersecting){
+        const i = titulos.indexOf(e.target);
+        links.forEach((a,j) => a.classList.toggle("atual", j === i));
+      }
+    }), {rootMargin:"-15% 0px -70% 0px"});
+    titulos.forEach(h => io3.observe(h));
+  }
+}
+
+/* ---------- modo apresentação da dinâmica ---------- */
+const btnApresentar = $("#modo-apresentacao");
+if(btnApresentar && texto){
+  btnApresentar.addEventListener("click", () => {
+    let passos = $$("ol li", texto).map(li => li.textContent.trim()).filter(Boolean);
+    if(passos.length < 2)
+      passos = $$("h2", texto).map(h => h.textContent.trim()).filter(Boolean);
+    if(!passos.length) passos = ["Abra o artigo e siga o passo a passo com a turma."];
+    const titulo = ($(".artigo h1") || {}).textContent || "Dinâmica";
+    let atual = 0;
+    const tela = document.createElement("div");
+    tela.className = "apresentacao"; tela.setAttribute("role","dialog");
+    tela.setAttribute("aria-label","Modo apresentação: " + titulo);
+    tela.innerHTML =
+      '<div class="ap-topo"><span>'+escHtml(titulo)+'</span>'+
+      '<button type="button" class="ap-fechar" aria-label="Fechar apresentação">✕</button></div>'+
+      '<div class="ap-passo" aria-live="polite"></div>'+
+      '<div class="ap-pontos"></div>'+
+      '<div class="ap-nav"><button type="button" class="btn ap-antes">← Anterior</button>'+
+      '<span class="ap-conta"></span>'+
+      '<button type="button" class="btn btn-amarelo ap-depois">Próximo →</button></div>';
+    document.body.appendChild(tela);
+    document.body.style.overflow = "hidden";
+    const passoEl = $(".ap-passo", tela), conta = $(".ap-conta", tela), pontos = $(".ap-pontos", tela);
+    function pinta(){
+      passoEl.innerHTML = '<span class="ap-num">Passo '+(atual+1)+'</span><p>'+escHtml(passos[atual])+"</p>";
+      conta.textContent = (atual+1) + " de " + passos.length;
+      pontos.innerHTML = passos.map((_,i) =>
+        '<i class="'+(i===atual?"atual":"")+'"></i>').join("");
+      $(".ap-antes", tela).disabled = atual === 0;
+      $(".ap-depois", tela).textContent = atual === passos.length-1 ? "Terminar ✓" : "Próximo →";
+    }
+    function fecha(){
+      tela.remove(); document.body.style.overflow = "";
+      document.removeEventListener("keydown", teclas);
+      btnApresentar.focus();
+    }
+    function avanca(d){
+      if(d > 0 && atual === passos.length-1){ fecha(); return; }
+      atual = Math.max(0, Math.min(passos.length-1, atual + d)); pinta();
+    }
+    function teclas(e){
+      if(e.key === "ArrowRight" || e.key === " "){ e.preventDefault(); avanca(1); }
+      else if(e.key === "ArrowLeft") avanca(-1);
+      else if(e.key === "Escape") fecha();
+    }
+    document.addEventListener("keydown", teclas);
+    $(".ap-depois", tela).addEventListener("click", () => avanca(1));
+    $(".ap-antes", tela).addEventListener("click", () => avanca(-1));
+    $(".ap-fechar", tela).addEventListener("click", fecha);
+    tela.addEventListener("click", e => { if(e.target === tela) avanca(1); });
+    if(tela.requestFullscreen) tela.requestFullscreen().catch(()=>{});
+    pinta();
+  });
+}
+
+/* ---------- gerador de plano de aula ---------- */
+const formGerador = $("#gerador-form");
+if(formGerador){
+  const ATIVIDADE = {
+    "Português": "leitura compartilhada de um trecho curto, conversa sobre o texto e produção escrita breve com começo guiado no quadro",
+    "Matemática": "desafio com material concreto ou desenho no caderno, resolução em duplas e socialização das estratégias no quadro",
+    "Ciências": "observação ou experimento simples com material da escola, registro em desenho/tabela e conversa sobre o que foi observado",
+    "História": "análise de uma fonte curta (imagem, mapa ou trecho), linha do tempo coletiva no quadro e debate orientado",
+    "Geografia": "leitura de mapa ou foto do bairro/cidade, localização coletiva e registro das observações no caderno",
+    "Arte": "apreciação de uma obra ou imagem, experimentação com o material disponível e roda rápida de apresentação das produções",
+    "Educação Física": "aquecimento com brincadeira de movimento, jogo principal com regras combinadas e volta à calma com conversa",
+    "Inglês": "escuta e repetição de frases curtas do tema, jogo de vocabulário em duplas e mini-diálogo guiado",
+    "Ensino Religioso": "história ou situação do cotidiano, conversa sobre valores e respeito às diferenças, registro em desenho ou frase",
+    "Projeto de Vida": "roda de conversa sobre o tema, registro individual no caderno e compromisso prático para a semana"
+  };
+  const TURMA = {
+    agitada: "Turma agitada: intercale momentos de movimento a cada bloco, combine sinais de atenção antes de começar e deixe a atividade principal em duplas em pé ou no pátio, se possível.",
+    mista: "Turma mista: ofereça a atividade em dois níveis (base e desafio) e junte duplas de níveis diferentes na socialização, sem expor ninguém.",
+    timida: "Turma tímida: comece com respostas escritas ou em duplas antes de pedir fala para a turma toda; valorize cada participação pelo nome.",
+    avancada: "Turma avançada: prepare um desafio extra para quem terminar antes (criar um exemplo novo do tema e explicar para um colega)."
+  };
+  formGerador.addEventListener("submit", e => {
+    e.preventDefault();
+    const etapa = $("#g-etapa").value, ano = $("#g-ano").value.trim() || "minha turma";
+    const disciplina = $("#g-disciplina").value;
+    const tema = $("#g-tema").value.trim() || "o tema da aula";
+    const tempo = parseInt($("#g-tempo").value, 10);
+    const turma = $("#g-turma").value, bncc = $("#g-bncc").value.trim();
+    const abertura = Math.max(5, Math.round(tempo * 0.15));
+    const fechamento = Math.max(5, Math.round(tempo * 0.15));
+    const desenvolvimento = tempo - abertura - fechamento;
+    const meio = Math.round(desenvolvimento * 0.45);
+    const resto = desenvolvimento - meio;
+    const atividade = ATIVIDADE[disciplina] || ATIVIDADE["Português"];
+    const objetivo = "Ao final da aula, os alunos do " + ano + " (" + etapa + ") serão capazes de compreender e aplicar " +
+      tema + " em " + disciplina + ", explicando com as próprias palavras o que aprenderam.";
+    const plano = [
+      "PLANO DE AULA — " + disciplina + " · " + ano + " (" + etapa + ")",
+      "Tema: " + tema + " · Tempo total: " + tempo + " minutos",
+      bncc ? "Habilidade BNCC (conferida pelo professor): " + bncc
+           : "Habilidade BNCC: (cole aqui o código oficial da habilidade que você trabalha)",
+      "Competências gerais envolvidas: conhecimento, pensamento científico, crítico e criativo, comunicação e responsabilidade (BNCC, sem código inventado).",
+      "",
+      "OBJETIVO",
+      objetivo,
+      "",
+      "1. ABERTURA (" + abertura + " min)",
+      "Pergunta disparadora sobre " + tema + " ligada à vida da turma; escute 3 ou 4 respostas sem corrigir ainda e apresente o objetivo da aula em uma frase.",
+      "",
+      "2. DESENVOLVIMENTO — PARTE 1 (" + meio + " min)",
+      "Apresente " + tema + " com um exemplo concreto no quadro, passo a passo, checando a compreensão com perguntas curtas a cada etapa.",
+      "",
+      "3. DESENVOLVIMENTO — PARTE 2 / ATIVIDADE (" + resto + " min)",
+      "Atividade: " + atividade + ", sempre em torno de " + tema + ". Circule pela sala, observe e anote quem precisa de ajuda.",
+      TURMA[turma],
+      "",
+      "4. FECHAMENTO (" + fechamento + " min)",
+      "Retome o objetivo, peça para dois ou três alunos explicarem " + tema + " com as próprias palavras e combine o que fica para a próxima aula.",
+      "",
+      "AVALIAÇÃO",
+      "Observação durante a atividade (participação, registro no caderno e explicação oral no fechamento). Anote quem atingiu o objetivo, quem está no caminho e quem precisa de retomada.",
+      "",
+      "REGISTRO PARA O DIÁRIO (copie e ajuste)",
+      "Aula de " + disciplina + " (" + ano + "): trabalho com " + tema + ". Abertura com pergunta disparadora, apresentação do conteúdo com exemplo no quadro, atividade prática em duplas e fechamento com socialização. Avaliação por observação e registro no caderno."
+    ].join("\n");
+    $("#plano-texto").value = plano;
+    $("#plano-saida").innerHTML =
+      "<h3>" + escHtml(disciplina) + " · " + escHtml(ano) + " — " + escHtml(tema) + "</h3>" +
+      "<p><strong>Objetivo:</strong> " + escHtml(objetivo) + "</p>" +
+      '<div class="plano-tempos">' +
+      "<span>Abertura <strong>" + abertura + " min</strong></span>" +
+      "<span>Conteúdo <strong>" + meio + " min</strong></span>" +
+      "<span>Atividade <strong>" + resto + " min</strong></span>" +
+      "<span>Fechamento <strong>" + fechamento + " min</strong></span></div>" +
+      "<p>" + escHtml(TURMA[turma]) + "</p>" +
+      "<p>Plano completo, avaliação e texto do diário estão no campo editável abaixo.</p>";
+    $("#plano-saida").scrollIntoView({block:"nearest"});
+  });
+  const copiar = $("#plano-copiar");
+  if(copiar) copiar.addEventListener("click", async () => {
+    const txt = $("#plano-texto").value;
+    if(!txt){ copiar.textContent = "Gere o plano primeiro"; }
+    else {
+      try { await navigator.clipboard.writeText(txt); copiar.textContent = "Plano copiado ✓"; }
+      catch(e){ $("#plano-texto").select(); copiar.textContent = "Selecione e copie (Ctrl+C)"; }
+    }
+    setTimeout(() => copiar.textContent = "Copiar plano", 2400);
+  });
+  const imprimir = $("#plano-imprimir");
+  if(imprimir) imprimir.addEventListener("click", () => {
+    document.body.classList.add("imprimir-plano"); print();
+    setTimeout(() => document.body.classList.remove("imprimir-plano"), 500);
+  });
+}
+
+/* ---------- ferramentas: formador de grupos ---------- */
+const btnGrupos = $("#formar-grupos");
+if(btnGrupos){
+  let ultimoResultado = "";
+  btnGrupos.addEventListener("click", () => {
+    const nomes = $("#grupos-nomes").value.split("\n").map(s=>s.trim()).filter(Boolean);
+    const saida = $("#grupos-saida");
+    if(nomes.length < 2){ saida.innerHTML = "<p><strong>Cole pelo menos 2 nomes.</strong></p>"; return; }
+    const tamanho = parseInt($("#grupos-tamanho").value, 10);
+    let qtd = parseInt($("#grupos-qtd").value, 10) || 4;
+    if(tamanho >= 2) qtd = Math.max(1, Math.ceil(nomes.length / tamanho));
+    qtd = Math.min(qtd, nomes.length);
+    const embaralhados = [...nomes];
+    for(let i = embaralhados.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [embaralhados[i], embaralhados[j]] = [embaralhados[j], embaralhados[i]];
+    }
+    const grupos = Array.from({length: qtd}, () => []);
+    embaralhados.forEach((nome, i) => grupos[i % qtd].push(nome));
+    const cores = ["#FFC400","#7ED3A7","#FF9D94","#9DB8F2","#FFC48F","#C9A7EB"];
+    saida.innerHTML = grupos.map((g, i) =>
+      '<div class="grupo"><h3><span class="ponto" style="background:'+cores[i % cores.length]+'"></span> Grupo '+(i+1)+
+      ' <span class="kit-total">'+g.length+' alunos</span></h3><ol>'+
+      g.map(n => "<li>"+escHtml(n)+"</li>").join("")+"</ol></div>").join("");
+    ultimoResultado = grupos.map((g,i) => "Grupo " + (i+1) + ": " + g.join(", ")).join("\n");
+  });
+  const copiarG = $("#grupos-copiar");
+  if(copiarG) copiarG.addEventListener("click", async () => {
+    if(!ultimoResultado){ copiarG.textContent = "Forme os grupos primeiro"; }
+    else {
+      try { await navigator.clipboard.writeText(ultimoResultado); copiarG.textContent = "Grupos copiados ✓"; }
+      catch(e){ copiarG.textContent = "Não consegui copiar"; }
+    }
+    setTimeout(() => copiarG.textContent = "Copiar resultado", 2400);
+  });
+}
+
+/* ---------- ferramentas: calculadora de média ---------- */
+const mediaLinhas = $("#media-linhas");
+if(mediaLinhas){
+  let contadorLinha = 0;
+  function novaLinha(nota, peso){
+    contadorLinha++;
+    const div = document.createElement("div");
+    div.className = "linha media-linha";
+    div.innerHTML =
+      '<label style="font-weight:700">Nota '+contadorLinha+
+      ' <input type="number" class="media-nota" min="0" max="10" step="0.1" value="'+(nota ?? "")+'" placeholder="0–10"></label>'+
+      '<label style="font-weight:700">Peso <input type="number" class="media-peso" min="0" step="0.5" value="'+(peso ?? 1)+'"></label>'+
+      '<button type="button" class="chip media-remove" aria-label="Remover nota">✕</button>';
+    mediaLinhas.appendChild(div);
+    $$("input", div).forEach(i => i.addEventListener("input", calculaMedia));
+    $(".media-remove", div).addEventListener("click", () => { div.remove(); calculaMedia(); });
+  }
+  function calculaMedia(){
+    const notas = $$(".media-linha", mediaLinhas).map(l => ({
+      nota: parseFloat($(".media-nota", l).value),
+      peso: parseFloat($(".media-peso", l).value)
+    })).filter(x => !isNaN(x.nota) && !isNaN(x.peso) && x.peso > 0);
+    const meta = parseFloat($("#media-meta").value) || 6;
+    const saida = $("#media-resultado"), falta = $("#media-falta");
+    if(!notas.length){ saida.textContent = ""; falta.textContent = "Digite as notas para calcular."; return; }
+    const somaPesos = notas.reduce((s,x)=>s+x.peso,0);
+    const media = notas.reduce((s,x)=>s+x.nota*x.peso,0) / somaPesos;
+    saida.textContent = "Média atual: " + media.toFixed(2).replace(".", ",");
+    saida.style.color = media >= meta ? "var(--verde)" : "var(--vermelho)";
+    if(media >= meta){
+      falta.textContent = "✅ Já atingiu a média " + meta.toString().replace(".", ",") + " para passar.";
+    } else {
+      const precisa = meta * (somaPesos + 1) - notas.reduce((s,x)=>s+x.nota*x.peso,0);
+      falta.textContent = precisa > 10
+        ? "⚠️ Com uma próxima nota de peso 1, nem 10 alcança a média " + meta + ". Vale conversar sobre recuperação e trabalhos extras."
+        : "Para fechar em " + meta.toString().replace(".", ",") + ", precisa de " +
+          precisa.toFixed(2).replace(".", ",") + " na próxima avaliação (peso 1).";
+    }
+  }
+  novaLinha(7, 1); novaLinha(5.5, 2); novaLinha("", 1);
+  $("#media-add").addEventListener("click", () => novaLinha("", 1));
+  $("#media-meta").addEventListener("input", calculaMedia);
+  calculaMedia();
+}
+
+/* ---------- ferramentas: roleta de temas/perguntas ---------- */
+const roletaSaida = $("#roleta-saida");
+if(roletaSaida){
+  const TEMAS_REDACAO = [
+    "O celular na sala de aula: proibição, uso pedagógico ou meio-termo?",
+    "A escola pública que eu quero para os meus filhos",
+    "Trabalhar e estudar ao mesmo tempo: o que a escola pode fazer?",
+    "Inteligência artificial na lição de casa: ajuda ou atalho?",
+    "O bairro onde moro daqui a 20 anos",
+    "Por que tantos jovens desistem da escola — e como mudar isso",
+    "Água, lixo e o futuro da nossa cidade",
+    "O professor que marcou a minha vida",
+    "Redes sociais e saúde mental dos adolescentes",
+    "Ler um livro inteiro ainda faz sentido na era do vídeo curto?",
+    "Esporte na escola: lazer, disciplina ou caminho profissional?",
+    "A merenda escolar e o direito de aprender sem fome"
+  ];
+  const PERGUNTAS = [
+    "Se você pudesse mudar uma regra da escola, qual seria e por quê?",
+    "Qual foi a coisa mais difícil que você já aprendeu? Como conseguiu?",
+    "Se a turma fosse uma cidade, quem seria o prefeito e por quê?",
+    "Que objeto da sala de aula contaria a melhor história?",
+    "Você prefere errar tentando ou acertar sem tentar? Por quê?",
+    "Que profissão você inventaria se pudesse criar uma nova?",
+    "Qual cheiro te lembra a infância?",
+    "Se pudesse almoçar com qualquer pessoa da história, quem seria?",
+    "O que você faria com um dia a mais na semana?",
+    "Qual é a maior injustiça que você já viu de perto?",
+    "Que palavra da nossa língua você acha mais bonita?",
+    "Se a escola fosse um jogo, qual seria a fase mais difícil?"
+  ];
+  function gira(lista){
+    let n = 0;
+    const t = setInterval(() => {
+      roletaSaida.textContent = lista[Math.floor(Math.random()*lista.length)];
+      if(++n > 12){ clearInterval(t);
+        roletaSaida.textContent = lista[Math.floor(Math.random()*lista.length)]; }
+    }, 85);
+  }
+  $("#roleta-redacao").addEventListener("click", () => gira(TEMAS_REDACAO));
+  $("#roleta-pergunta").addEventListener("click", () => gira(PERGUNTAS));
+}
+
+/* ---------- ferramentas: checklist semanal ---------- */
+const checkLista = $("#check-lista");
+if(checkLista){
+  const ITENS = [
+    "Objetivos da semana definidos por turma",
+    "Planejamentos das aulas prontos (ou separados do Pack)",
+    "Atividades para imprimir separadas",
+    "Diário de classe atualizado",
+    "Correções em dia (ou pilha sob controle)",
+    "Material das dinâmicas separado",
+    "Recados para as famílias enviados",
+    "Avaliação da semana preparada",
+    "Uma coisa boa anotada da semana que passou"
+  ];
+  const CHAVE_CHECK = "pc-checklist";
+  const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE_CHECK)) || []; } catch(e){ return []; } };
+  function desenha(){
+    const feitos = ler();
+    checkLista.innerHTML = ITENS.map((item, i) =>
+      '<label class="check-item"><input type="checkbox" data-check="'+i+'"'+
+      (feitos.includes(i) ? " checked" : "")+"> <span>"+escHtml(item)+"</span></label>").join("");
+    $$("[data-check]", checkLista).forEach(c => c.addEventListener("change", () => {
+      let f = ler();
+      const i = +c.dataset.check;
+      f = c.checked ? [...new Set([...f, i])] : f.filter(x => x !== i);
+      localStorage.setItem(CHAVE_CHECK, JSON.stringify(f));
+      desenha();
+    }));
+    const pct = Math.round(feitos.length / ITENS.length * 100);
+    $("#check-barra").style.width = pct + "%";
+    $("#check-resumo").textContent = feitos.length + " de " + ITENS.length +
+      " feitos (" + pct + "%)" + (pct === 100 ? " — semana fechada, domingo livre! 🎉" : "");
+  }
+  $("#check-zerar").addEventListener("click", () => {
+    localStorage.removeItem(CHAVE_CHECK); desenha();
+  });
+  desenha();
+}
+
+/* ---------- ferramentas: calculadora de tempo ---------- */
+const btnTempo = $("#tempo-calcular");
+if(btnTempo){
+  btnTempo.addEventListener("click", () => {
+    const planejar = Math.max(0, parseFloat($("#tempo-planejar").value) || 0);
+    const corrigir = Math.max(0, parseFloat($("#tempo-corrigir").value) || 0);
+    const semanas = Math.max(1, parseFloat($("#tempo-semanas").value) || 40);
+    const anoPlanejar = planejar * semanas, anoCorrigir = corrigir * semanas;
+    const total = anoPlanejar + anoCorrigir;
+    const dias = (total / 24).toFixed(1).replace(".", ",");
+    const domingos = Math.round(anoPlanejar / 4);
+    $("#tempo-saida").innerHTML =
+      '<div class="sorteado" style="font-size:28px">' + total.toLocaleString("pt-BR") +
+      ' horas por ano</div>' +
+      "<p>São <strong>" + anoPlanejar.toLocaleString("pt-BR") + " h planejando</strong> e <strong>" +
+      anoCorrigir.toLocaleString("pt-BR") + " h corrigindo</strong> — o equivalente a <strong>" + dias +
+      " dias inteiros</strong> da sua vida por ano letivo. Só o planejamento, a 4 horas por domingo, " +
+      "consome uns <strong>" + domingos + " domingos</strong>.</p>" +
+      "<p>Com planejamentos prontos para adaptar (em vez de criar do zero), boa parte dessas " +
+      anoPlanejar.toLocaleString("pt-BR") + " horas volta para você. É exatamente para isso que existe o " +
+      "<strong>Pack Professor Cansado</strong>: 3.560 planejamentos BNCC por R$ 37.</p>" +
+      '<div class="linha"><a class="btn btn-amarelo" href="https://profcansado.github.io/">Quero o Pack — Kiwify</a>' +
+      '<a class="btn" href="https://pay.hotmart.com/V108846732U?checkoutMode=10">Comprar na Hotmart</a></div>';
+  });
+}
+
+/* ---------- quiz do professor ---------- */
+const quizPergunta = $("#quiz-pergunta");
+if(quizPergunta){
+  const PERGUNTAS_QUIZ = [
+    {p:"Em que ano a BNCC da Educação Infantil e do Ensino Fundamental foi homologada?",
+     o:["2015","2017","2020","2023"], certa:1,
+     exp:"A BNCC da Educação Infantil e do Ensino Fundamental foi homologada em dezembro de 2017; a do Ensino Médio veio em 2018."},
+    {p:"Quantos dias letivos mínimos a LDB exige por ano na educação básica?",
+     o:["180 dias","190 dias","200 dias","220 dias"], certa:2,
+     exp:"A LDB (Lei 9.394/1996) exige no mínimo 200 dias de efetivo trabalho escolar."},
+    {p:"A CAPES é responsável principalmente por quê?",
+     o:["Construir escolas municipais","Fomentar e avaliar a pós-graduação stricto sensu",
+        "Definir o calendário escolar","Pagar o piso salarial dos professores"], certa:1,
+     exp:"A CAPES fomenta e avalia a pós-graduação (mestrado e doutorado) e também apoia a formação de professores da educação básica."},
+    {p:"O CNPq financia principalmente…",
+     o:["Merenda escolar","Transporte dos alunos","Pesquisa científica e bolsas de iniciação científica",
+        "Reforma de quadras"], certa:2,
+     exp:"O CNPq é a agência federal de fomento à pesquisa científica, com bolsas inclusive de iniciação científica."},
+    {p:"A lei do piso salarial nacional do magistério é de que ano?",
+     o:["1996","2008","2015","2022"], certa:1,
+     exp:"O piso salarial profissional nacional do magistério foi criado pela Lei 11.738/2008."},
+    {p:"O que aconteceu com o FUNDEB em 2020?",
+     o:["Foi extinto","Virou permanente, com mais recursos da União",
+        "Passou a valer só para o Ensino Médio","Virou um programa de merenda"], certa:1,
+     exp:"A Emenda Constitucional 108/2020 tornou o FUNDEB permanente e ampliou a complementação da União."}
+  ];
+  let atual = 0, acertos = 0, respondeu = false;
+  const opcoesEl = $("#quiz-opcoes"), feedback = $("#quiz-feedback"),
+        proxima = $("#quiz-proxima"), contagem = $("#quiz-contagem"),
+        barraQ = $("#quiz-barra"), resultado = $("#quiz-resultado");
+  function desenhaPergunta(){
+    respondeu = false;
+    const q = PERGUNTAS_QUIZ[atual];
+    contagem.textContent = "Pergunta " + (atual+1) + " de " + PERGUNTAS_QUIZ.length +
+      " · Acertos: " + acertos;
+    barraQ.style.width = (atual / PERGUNTAS_QUIZ.length * 100) + "%";
+    quizPergunta.textContent = q.p;
+    feedback.textContent = "";
+    proxima.classList.add("oculto");
+    opcoesEl.innerHTML = q.o.map((op,i) =>
+      '<button type="button" class="quiz-opcao" data-op="'+i+'">'+escHtml(op)+"</button>").join("");
+    $$(".quiz-opcao", opcoesEl).forEach(b => b.addEventListener("click", () => {
+      if(respondeu) return; respondeu = true;
+      const i = +b.dataset.op, ok = i === q.certa;
+      if(ok) acertos++;
+      $$(".quiz-opcao", opcoesEl).forEach((x,j) => {
+        x.disabled = true;
+        if(j === q.certa) x.classList.add("certa");
+        else if(j === i) x.classList.add("errada");
+      });
+      feedback.innerHTML = (ok ? "✅ <strong>Isso!</strong> " : "❌ <strong>Quase.</strong> ") + escHtml(q.exp);
+      contagem.textContent = "Pergunta " + (atual+1) + " de " + PERGUNTAS_QUIZ.length +
+        " · Acertos: " + acertos;
+      proxima.textContent = atual === PERGUNTAS_QUIZ.length-1 ? "Ver meu resultado" : "Próxima pergunta";
+      proxima.classList.remove("oculto");
+    }));
+  }
+  proxima.addEventListener("click", () => {
+    atual++;
+    if(atual < PERGUNTAS_QUIZ.length){ desenhaPergunta(); return; }
+    barraQ.style.width = "100%";
+    quizPergunta.textContent = "Seu resultado";
+    opcoesEl.innerHTML = ""; feedback.textContent = ""; proxima.classList.add("oculto");
+    contagem.textContent = acertos + " de " + PERGUNTAS_QUIZ.length + " acertos";
+    const perfil = acertos === 6 ? "🏆 Gabaritou! Você domina a educação brasileira."
+      : acertos >= 4 ? "🎓 Professor antenado: você acompanha a educação de verdade."
+      : acertos >= 2 ? "📚 No caminho: a sala de aula ensina o que o papel não mostra."
+      : "🌱 Começando agora — e tudo bem: é para isso que este blog existe.";
+    const textoWhats = "Fiz o Quiz do Professor no Blog Professor Cansado e acertei " +
+      acertos + " de " + PERGUNTAS_QUIZ.length + "! " + perfil +
+      " Tenta aí: https://profcansado.github.io/blog/quiz.html";
+    resultado.innerHTML = '<div class="sorteado">' + acertos + "/" + PERGUNTAS_QUIZ.length + "</div>" +
+      "<p style='text-align:center;font-weight:700'>" + perfil + "</p>" +
+      '<div class="linha" style="justify-content:center">' +
+      '<a class="btn btn-verde" target="_blank" rel="noopener" href="https://wa.me/?text=' +
+        encodeURIComponent(textoWhats) + '">Compartilhar no WhatsApp</a>' +
+      '<button class="btn" type="button" id="quiz-refazer">Refazer o quiz</button></div>' +
+      "<p style='margin-top:16px'>E para o planejamento não roubar seu domingo: <strong>Pack Professor Cansado</strong>, " +
+      "3.560 planejamentos BNCC por R$ 37.</p>" +
+      '<div class="linha"><a class="btn btn-amarelo" href="https://profcansado.github.io/">Quero o Pack — Kiwify</a>' +
+      '<a class="btn" href="https://pay.hotmart.com/V108846732U?checkoutMode=10">Comprar na Hotmart</a></div>';
+    resultado.classList.remove("oculto");
+    $("#quiz-refazer").addEventListener("click", () => {
+      atual = 0; acertos = 0; resultado.classList.add("oculto"); desenhaPergunta();
+    });
+  });
+  desenhaPergunta();
+}
+
+
+/* ---------- ferramentas: medidor de decibéis ---------- */
+(function(){
+  const palco = $("#db-palco");
+  // lógica pura (testável com dados sintéticos)
+  function rmsParaDb(rms, calibracao){
+    if(!rms || rms <= 0) return 30;
+    const db = 20 * Math.log10(rms) + (calibracao == null ? 90 : calibracao);
+    return Math.max(30, Math.min(110, db));
+  }
+  function faixaDoDb(db, limiteAmarelo, limiteVermelho){
+    if(db >= limiteVermelho) return "vermelho";
+    if(db >= limiteAmarelo) return "amarelo";
+    return "verde";
+  }
+  window.PCDecibel = {rmsParaDb, faixaDoDb};
+  if(!palco) return;
+
+  const valorEl = $("#db-valor"), barraEl = $("#db-barra-preenche"),
+        medidorEl = $("#db-medidor"), picoEl = $("#db-pico"), mediaEl = $("#db-media"),
+        estadoEl = $("#db-estado"), erroEl = $("#db-erro"),
+        btnIniciar = $("#db-iniciar"), btnParar = $("#db-parar"),
+        canvas = $("#db-historico"), ctx = canvas.getContext ? canvas.getContext("2d") : null;
+  const luzesDb = {verde: $("#db-luz-verde"), amarelo: $("#db-luz-amarelo"), vermelho: $("#db-luz-vermelho")};
+  const ESTADOS = {verde:["🟢 Tranquilo","#159A6C"], amarelo:["🟡 Atenção, voz baixinha","#B8860B"],
+                   vermelho:["🔴 Barulho demais!","#E63B2E"]};
+
+  // calibração e limites salvos
+  const calibEl = $("#db-calibracao"), calibValor = $("#db-calibracao-valor");
+  const limA = $("#db-limite-amarelo"), limV = $("#db-limite-vermelho");
+  try{
+    const cal = localStorage.getItem("pc-db-calibracao");
+    if(cal) calibEl.value = cal;
+    const lims = JSON.parse(localStorage.getItem("pc-db-limites") || "null");
+    if(lims){ limA.value = lims.amarelo; limV.value = lims.vermelho; }
+  }catch(e){}
+  calibValor.textContent = calibEl.value;
+  calibEl.addEventListener("input", () => {
+    calibValor.textContent = calibEl.value;
+    localStorage.setItem("pc-db-calibracao", calibEl.value);
+  });
+  const salvaLimites = () => localStorage.setItem("pc-db-limites",
+    JSON.stringify({amarelo:+limA.value || 55, vermelho:+limV.value || 70}));
+  limA.addEventListener("input", salvaLimites);
+  limV.addEventListener("input", salvaLimites);
+
+  let stream = null, audioCtx = null, analyser = null, raf = null;
+  let pico = 0, historico = [], ultimos = [], ultimoDesenho = 0, ultimaAmostra = 0;
+
+  function desenhaHistorico(){
+    if(!ctx) return;
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--creme") || "#FFF6E9";
+    ctx.fillRect(0,0,W,H);
+    // faixas de fundo
+    const y = db => H - ((Math.max(30,Math.min(100,db)) - 30) / 70) * H;
+    ctx.fillStyle = "rgba(21,154,108,.18)"; ctx.fillRect(0, y(+limA.value||55), W, H - y(+limA.value||55));
+    ctx.fillStyle = "rgba(255,196,0,.25)"; ctx.fillRect(0, y(+limV.value||70), W, y(+limA.value||55) - y(+limV.value||70));
+    ctx.fillStyle = "rgba(230,59,46,.18)"; ctx.fillRect(0, 0, W, y(+limV.value||70));
+    if(historico.length < 2) return;
+    ctx.beginPath();
+    historico.forEach((db,i) => {
+      const x = (i / 119) * W;
+      i === 0 ? ctx.moveTo(x, y(db)) : ctx.lineTo(x, y(db));
+    });
+    ctx.strokeStyle = "#1649C8"; ctx.lineWidth = 3; ctx.stroke();
+  }
+  desenhaHistorico();
+
+  function mostraDb(db){
+    const faixa = faixaDoDb(db, +limA.value || 55, +limV.value || 70);
+    valorEl.textContent = Math.round(db);
+    valorEl.style.color = ESTADOS[faixa][1];
+    const pct = Math.max(0, Math.min(100, ((db - 30) / 70) * 100));
+    barraEl.style.width = pct + "%";
+    medidorEl.setAttribute("aria-valuenow", Math.round(db));
+    Object.entries(luzesDb).forEach(([nome, el]) =>
+      el.classList.toggle("acesa", nome === faixa));
+    estadoEl.textContent = ESTADOS[faixa][0];
+    estadoEl.style.color = ESTADOS[faixa][1];
+    palco.classList.toggle("alerta", faixa === "vermelho");
+    if(db > pico){ pico = db; picoEl.textContent = Math.round(pico); }
+    const agora = performance.now();
+    ultimos.push({t: agora, db});
+    ultimos = ultimos.filter(u => agora - u.t <= 10000);
+    mediaEl.textContent = Math.round(ultimos.reduce((s,u)=>s+u.db,0) / ultimos.length);
+    if(agora - ultimaAmostra >= 250){
+      ultimaAmostra = agora;
+      historico.push(db);
+      if(historico.length > 120) historico.shift();
+      desenhaHistorico();
+    }
+    return faixa;
+  }
+  // estado simulado (testes e demonstração sem microfone)
+  window.PCDecibel.simularDb = db => mostraDb(db);
+  window.PCDecibel.simularRms = rms => mostraDb(rmsParaDb(rms, +calibEl.value));
+
+  function loop(){
+    raf = requestAnimationFrame(loop);
+    const agora = performance.now();
+    if(agora - ultimoDesenho < 100) return;
+    ultimoDesenho = agora;
+    let rms;
+    if(analyser.getFloatTimeDomainData){
+      const dados = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(dados);
+      rms = Math.sqrt(dados.reduce((s,v)=>s+v*v,0) / dados.length);
+    } else {
+      const dados = new Uint8Array(analyser.fftSize);
+      analyser.getByteTimeDomainData(dados);
+      rms = Math.sqrt(dados.reduce((s,v)=>{const x=(v-128)/128;return s+x*x;},0) / dados.length);
+    }
+    mostraDb(rmsParaDb(rms, +calibEl.value));
+  }
+
+  async function iniciar(){
+    erroEl.textContent = "";
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
+       !(window.AudioContext || window.webkitAudioContext)){
+      erroEl.textContent = "Este navegador não suporta medição pelo microfone. Tente no Chrome ou Edge atualizados, de preferência em HTTPS.";
+      return;
+    }
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({audio:{
+        echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+    }catch(e){
+      erroEl.textContent = e && e.name === "NotAllowedError"
+        ? "Permissão do microfone negada. Toque no cadeado da barra de endereço, permita o microfone para este site e tente de novo. Nada é gravado nem enviado."
+        : "Não consegui acessar o microfone (" + (e && e.name ? e.name : "erro") + "). Confira se outro aplicativo não está usando o microfone e tente de novo.";
+      return;
+    }
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const fonte = audioCtx.createMediaStreamSource(stream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 2048;
+    fonte.connect(analyser);
+    pico = 0; historico = []; ultimos = [];
+    picoEl.textContent = "—"; mediaEl.textContent = "—";
+    btnIniciar.disabled = true; btnParar.disabled = false;
+    estadoEl.textContent = "Medindo…";
+    loop();
+  }
+  function parar(){
+    if(raf) cancelAnimationFrame(raf);
+    raf = null;
+    if(stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+    if(audioCtx) audioCtx.close().catch(()=>{});
+    audioCtx = null; analyser = null;
+    btnIniciar.disabled = false; btnParar.disabled = true;
+    valorEl.textContent = "—"; barraEl.style.width = "0%";
+    Object.values(luzesDb).forEach(el => el.classList.remove("acesa"));
+    palco.classList.remove("alerta");
+    estadoEl.textContent = "Microfone desligado";
+    estadoEl.style.color = "";
+  }
+  btnIniciar.addEventListener("click", iniciar);
+  btnParar.addEventListener("click", parar);
+  $("#db-zerar-pico").addEventListener("click", () => { pico = 0; picoEl.textContent = "—"; });
+  $("#db-tela-cheia").addEventListener("click", () => {
+    palco.classList.toggle("projetando");
+    if(palco.requestFullscreen && !document.fullscreenElement)
+      palco.requestFullscreen().catch(()=>{});
+    else if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  });
+  document.addEventListener("fullscreenchange", () => {
+    if(!document.fullscreenElement) palco.classList.remove("projetando");
+  });
+  addEventListener("pagehide", () => { if(stream) parar(); });
+})();
+
+
+/* ---------- gerador inteligente de dinâmica (motor de regras) ---------- */
+(function(){
+  const TODAS_ETAPAS = ["Educação Infantil","Fundamental I","Fundamental II","Ensino Médio"];
+  const SEM_INFANTIL = ["Fundamental I","Fundamental II","Ensino Médio"];
+  const FUND_MEDIO = ["Fundamental II","Ensino Médio"];
+  // campos: id, nome, acao (o coração da mecânica), etapas, objetivos, momentos,
+  // tempo [min,max], energia, barulho 1-3, espacos, materiais necessários,
+  // formatos, inclusao (facilidades), competicao, saiSala, materialPago
+  function M(id,nome,acao,etapas,objetivos,momentos,tempo,energia,barulho,espacos,materiais,formatos,inclusao,extra){
+    return Object.assign({id,nome,acao,etapas,objetivos,momentos,tempo,energia,barulho,
+      espacos,materiais,formatos,inclusao,competicao:false,saiSala:false,materialPago:false}, extra||{});
+  }
+  const MECANICAS = [
+    M("quiz-equipes","Quiz em equipes","perguntas-relâmpago sobre o tema, com resposta simultânea em plaquinhas de papel",SEM_INFANTIL,["revisar","fixar","avaliar","ativar"],["desenvolvimento","fechamento"],[10,30],"moderada",2,["sala","fixas"],["papel"],["grupos","duplas"],["tdah","timido"],{competicao:true}),
+    M("caca-conceitos","Caça ao tesouro de conceitos","cartões com pistas e conceitos do tema escondidos pela sala, que as equipes encontram e conectam",TODAS_ETAPAS,["revisar","fixar","ativar","introduzir"],["desenvolvimento"],[15,45],"alta",3,["sala","patio","quadra"],["impressos"],["grupos"],["tdah"],{competicao:true}),
+    M("debate-relampago","Debate relâmpago","dois lados defendem posições opostas sobre o tema em falas cronometradas de 1 minuto",FUND_MEDIO,["introduzir","fixar","avaliar"],["desenvolvimento","fechamento"],[15,30],"moderada",2,["sala","fixas"],["quadro"],["turma","grupos"],["visao"]),
+    M("estacoes","Estações rotativas","estações com tarefas curtas e diferentes sobre o tema, com rodízio cronometrado",SEM_INFANTIL,["fixar","revisar","introduzir"],["desenvolvimento"],[20,45],"moderada",2,["sala"],["papel","impressos"],["grupos"],["tdah","autista"]),
+    M("bingo","Bingo de conteúdo","cartelas com termos do tema; o professor lê definições e a turma marca o termo correspondente",TODAS_ETAPAS,["revisar","fixar","avaliar"],["desenvolvimento","fechamento"],[10,30],"moderada",2,["sala","fixas"],["impressos"],["individual","duplas"],["autista","timido","mobilidade"],{competicao:true}),
+    M("pescaria","Pescaria de perguntas","peixinhos/cartões de papel com perguntas do tema para pescar e responder em dupla",TODAS_ETAPAS,["revisar","fixar","introduzir"],["abertura","desenvolvimento"],[10,30],"moderada",2,["sala"],["papel","reciclado"],["duplas","grupos"],["tdah"]),
+    M("tribunal","Tribunal do tema","um caso ligado ao tema é julgado: acusação, defesa, testemunhas e júri da turma",FUND_MEDIO,["fixar","avaliar","introduzir"],["desenvolvimento"],[20,45],"moderada",2,["sala","fixas"],["quadro"],["turma","grupos"],["visao"]),
+    M("mapa-vivo","Mapa vivo","a turma constrói um mapa/esquema gigante do tema no quadro ou no chão, conectando ideias com linhas e setas",SEM_INFANTIL,["introduzir","revisar","fixar"],["abertura","desenvolvimento"],[10,30],"moderada",2,["sala","patio"],["quadro"],["turma","grupos"],["visao","mobilidade"]),
+    M("entrevista","Entrevista relâmpago","duplas se entrevistam com perguntas do tema, trocando de parceiro a cada rodada",SEM_INFANTIL,["integrar","introduzir","revisar","ativar"],["abertura","desenvolvimento"],[5,20],"moderada",3,["sala","patio"],["nenhum"],["duplas"],["tdah"],{saiSala:false}),
+    M("construcao-coletiva","Construção coletiva","cada grupo constrói uma parte de um produto final sobre o tema e a turma monta o todo",TODAS_ETAPAS,["fixar","introduzir","integrar"],["desenvolvimento"],[20,45],"moderada",2,["sala"],["papel","reciclado"],["grupos"],["autista","timido","mobilidade"]),
+    M("verdade-mentira","Verdade ou mentira","afirmações sobre o tema: a turma vota com o corpo (um lado da sala para cada resposta) e justifica",TODAS_ETAPAS,["revisar","avaliar","ativar","introduzir"],["abertura","fechamento"],[5,15],"alta",2,["sala","patio","quadra"],["nenhum"],["turma"],["tdah"],{}),
+    M("corrida-quadro","Corrida do quadro","representantes correm ao quadro para resolver o desafio do tema enquanto a equipe ajuda da carteira",SEM_INFANTIL,["fixar","revisar","ativar"],["desenvolvimento","fechamento"],[10,20],"alta",3,["sala"],["quadro"],["grupos"],["tdah"],{competicao:true}),
+    M("telefone-conceitos","Telefone sem fio de conceitos","um conceito do tema passa de ouvido em ouvido e a turma compara o que chegou com o original",TODAS_ETAPAS,["integrar","ativar","fechar"],["abertura","fechamento"],[5,15],"moderada",2,["sala","fixas"],["nenhum"],["turma"],["mobilidade","timido"]),
+    M("galeria","Galeria de produções","produções sobre o tema expostas pela sala; a turma circula, observa e deixa comentários em bilhetes",SEM_INFANTIL,["avaliar","fixar","fechar"],["desenvolvimento","fechamento"],[15,30],"calma",2,["sala"],["papel"],["individual","duplas"],["timido","autista"]),
+    M("semaforo-conceitos","Semáforo dos conceitos","cartões verde/amarelo/vermelho: a turma sinaliza o quanto entendeu cada ponto do tema",TODAS_ETAPAS,["avaliar","fechar","introduzir"],["abertura","fechamento"],[5,10],"calma",1,["sala","fixas"],["papel"],["individual","turma"],["autista","timido","mobilidade"]),
+    M("historia-cadeia","História em cadeia","cada aluno acrescenta uma frase a uma história coletiva que precisa usar o tema da aula",SEM_INFANTIL,["fixar","integrar","ativar"],["desenvolvimento","fechamento"],[10,20],"moderada",2,["sala","fixas"],["nenhum"],["turma"],["visao"]),
+    M("detetive","Detetive do tema","pistas progressivas sobre um conceito/personagem do tema; a turma deduz antes da última pista",TODAS_ETAPAS,["introduzir","revisar","ativar"],["abertura","desenvolvimento"],[10,20],"moderada",2,["sala","fixas"],["quadro"],["turma","grupos"],["autista","timido"]),
+    M("roda-conversa","Roda de conversa guiada","pergunta central sobre o tema, fala com objeto da palavra e síntese coletiva no quadro",TODAS_ETAPAS,["integrar","acalmar","fechar","introduzir"],["abertura","fechamento"],[10,30],"calma",1,["sala","patio"],["nenhum"],["turma"],["autista","mobilidade"]),
+    M("mimica-conceitos","Mímica de conceitos","um aluno representa um termo do tema sem falar; a equipe adivinha e explica o conceito",TODAS_ETAPAS,["revisar","fixar","ativar","integrar"],["desenvolvimento","fechamento"],[10,20],"alta",3,["sala","patio","quadra"],["papel"],["grupos"],["tdah"],{competicao:true}),
+    M("linha-tempo-viva","Linha do tempo viva","alunos seguram cartões de eventos/fatos do tema e a turma os ordena fisicamente",SEM_INFANTIL,["fixar","revisar","introduzir"],["desenvolvimento"],[10,25],"moderada",2,["sala","patio"],["impressos"],["turma","grupos"],["tdah","visao"]),
+    M("problema-relogio","Problema contra o relógio","desafio do tema com tempo marcado no quadro e estratégias comparadas ao final",SEM_INFANTIL,["fixar","avaliar","ativar"],["desenvolvimento","fechamento"],[5,15],"moderada",1,["sala","fixas"],["papel"],["individual","duplas"],["timido","mobilidade"],{competicao:true}),
+    M("jornal-turma","Jornal da turma","grupos viram redações e produzem a manchete e a notícia do tema como se fosse jornal de verdade",FUND_MEDIO,["fixar","avaliar","introduzir"],["desenvolvimento"],[20,45],"moderada",2,["sala"],["papel"],["grupos"],["timido","autista"]),
+    M("respiracao-foco","Respiração e foco","respiração guiada e visualização curta ligadas ao tema, para baixar a energia e concentrar",TODAS_ETAPAS,["acalmar","fechar"],["abertura","fechamento"],[5,10],"calma",1,["sala","fixas"],["nenhum"],["turma","individual"],["autista","tdah","mobilidade","timido","visao"]),
+    M("quiz-celular","Quiz interativo no celular","perguntas do tema respondidas pelo celular, com placar projetado e comentários entre rodadas",FUND_MEDIO,["revisar","fixar","avaliar","ativar"],["desenvolvimento","fechamento"],[10,25],"alta",2,["sala","fixas"],["celular"],["individual","duplas"],["tdah"],{competicao:true}),
+    M("danca-congelou","Congelou e respondeu","música e movimento; quando para, quem for sorteado responde a uma pergunta do tema",TODAS_ETAPAS,["ativar","revisar","integrar"],["abertura","desenvolvimento"],[5,15],"alta",3,["patio","quadra","sala"],["celular"],["turma"],["tdah"],{}),
+    M("cartas-pergunta","Cartas de pergunta","cartões com perguntas em níveis (fácil/médio/desafio) sorteados pelas duplas",SEM_INFANTIL,["revisar","fixar","avaliar"],["desenvolvimento"],[10,30],"calma",2,["sala","fixas"],["impressos"],["duplas"],["autista","timido","mobilidade"]),
+    M("ensina-colega","Ensina o colega","cada dupla domina uma parte do tema e ensina para outra dupla, que depois explica de volta",SEM_INFANTIL,["fixar","revisar","avaliar"],["desenvolvimento","fechamento"],[15,30],"moderada",2,["sala","fixas"],["papel"],["duplas"],["timido"]),
+    M("despedida-circulo","Círculo de despedida","cada aluno diz uma palavra/frase do que leva da aula ou do ano, em círculo, com registro coletivo",TODAS_ETAPAS,["fechar","integrar","acalmar"],["fechamento"],[5,20],"calma",1,["sala","patio"],["nenhum"],["turma"],["autista","mobilidade","timido"])
+  ];
+
+  const TEMAS_SUGERIDOS = {
+    "Português":["interpretação de texto","produção de texto","classes gramaticais","leitura em voz alta"],
+    "Matemática":["frações equivalentes","tabuada e multiplicação","porcentagem","geometria plana"],
+    "Ciências":["ciclo da água","sistema solar","corpo humano","cadeia alimentar"],
+    "História":["Brasil Colônia","linha do tempo da República","fontes históricas","Era Vargas"],
+    "Geografia":["mapas e localização","regiões do Brasil","clima e tempo","urbanização"],
+    "Arte":["cores e composição","arte com material reciclado","leitura de imagem","música e ritmo"],
+    "Educação Física":["jogos cooperativos","coordenação motora","esportes coletivos","alongamento e postura"],
+    "Inglês":["vocabulário da escola","apresentações pessoais","verbos no presente","cores e números"],
+    "Ensino Religioso":["respeito às diferenças","valores e convivência","festas e tradições"],
+    "Projeto de Vida":["autoconhecimento","metas e sonhos","trabalho em equipe","organização dos estudos"]
+  };
+  const PERGUNTAS_DISCIPLINA = {
+    "Matemática": t => ["Desafio rápido: crie um cálculo que use "+t+" e troque com a dupla vizinha para resolver.",
+      "Explique "+t+" para um colega usando um exemplo da vida real (dinheiro, medida, receita).",
+      "Onde "+t+" aparece fora da escola? Dê dois exemplos e justifique."],
+    "História": t => ["Coloque três fatos de "+t+" em ordem e explique o que mudou entre o primeiro e o último.",
+      "Quem ganhava e quem perdia com "+t+"? Defenda com um argumento.",
+      "Se você vivesse na época de "+t+", o que seria diferente no seu dia a dia?"],
+    "Português": t => ["Reescreva uma frase sobre "+t+" mudando o sentido com uma única palavra.",
+      "Encontre no texto um trecho que prove sua resposta sobre "+t+" e leia em voz alta.",
+      "Crie um título novo para um texto sobre "+t+" e defenda sua escolha."],
+    "Ciências": t => ["Formule uma hipótese sobre "+t+" e diga como testá-la com material da escola.",
+      "Desenhe e rotule o processo de "+t+" em quatro quadros.",
+      "O que aconteceria se uma parte de "+t+" deixasse de existir?"],
+    "Geografia": t => ["Localize "+t+" no mapa e descreva o que existe ao redor.",
+      "Compare dois lugares ligados a "+t+": o que muda e o que permanece?",
+      "Como "+t+" afeta a vida de quem mora aqui na nossa cidade?"],
+    "Arte": t => ["Observe a imagem/obra ligada a "+t+": que cores e formas chamam atenção primeiro?",
+      "Recrie "+t+" com o material disponível, mudando uma coisa de propósito.",
+      "Que sentimento "+t+" transmite? Mostre onde isso aparece na obra."],
+    "Inglês": t => ["Say three words about "+t+" and use one in a sentence.",
+      "Ask your partner a question about "+t+" in English.",
+      "Describe "+t+" in English without saying the word; your partner guesses."],
+    "Educação Física": t => ["Demonstre o movimento de "+t+" em câmera lenta e depois em velocidade normal.",
+      "Que regra de "+t+" torna o jogo mais justo para todo mundo?",
+      "Crie uma variação de "+t+" que inclua quem não pode correr."],
+    "Ensino Religioso": t => ["Como "+t+" aparece no respeito entre colegas de crenças diferentes?",
+      "Conte uma situação de "+t+" que você já viu na escola ou no bairro."],
+    "Projeto de Vida": t => ["O que "+t+" tem a ver com o seu futuro? Escreva uma meta pequena e possível.",
+      "Quem pode te ajudar com "+t+" e como você pediria essa ajuda?"]
+  };
+  const ADAPTACOES = {
+    autista:"Aluno autista: mostre a rotina da dinâmica em 3–4 passos visuais no quadro antes de começar, avise as transições com antecedência (\"faltam 2 minutos\"), ofereça função clara e previsível no grupo e um canto de pausa sem punição se o barulho apertar.",
+    tdah:"TDAH/movimento: quebre a dinâmica em rodadas curtas com micro-pausas de movimento, dê uma função ativa (distribuir cartões, controlar o tempo, registrar no quadro) e instruções uma de cada vez, curtas e visuais.",
+    visao:"Baixa visão: leia em voz alta tudo que estiver escrito, use letras grandes e alto contraste no quadro/cartões, descreva imagens e garanta um colega-parceiro para leitura sem tirar a autonomia.",
+    mobilidade:"Mobilidade reduzida: organize a dinâmica sem deslocamentos obrigatórios (o material circula, não o aluno), garanta espaço de circulação e função equivalente em todas as rodadas.",
+    timido:"Aluno tímido: respostas primeiro por escrito ou em dupla, sem exposição surpresa na frente da turma; convide, nunca obrigue, e valorize a participação pelo nome quando acontecer."
+  };
+
+  function pontuar(mec, esc, avaliacoes, favoritos){
+    // filtros duros (restrições)
+    if(esc.semCompeticao && mec.competicao) return -1;
+    if(esc.semSair && mec.saiSala) return -1;
+    if(esc.semPago && mec.materialPago) return -1;
+    if(mec.tempo[0] > esc.tempo) return -1;
+    const disponiveis = new Set(esc.materiais);
+    const precisa = mec.materiais.filter(m => m !== "nenhum");
+    if(precisa.length && !precisa.every(m => disponiveis.has(m))) return -1;
+    if(!mec.etapas.includes(esc.etapa)) return -1;
+    let pontos = 0, maximo = 0;
+    const soma = (peso, ok) => { maximo += peso; if(ok) pontos += peso; };
+    soma(26, mec.objetivos.includes(esc.objetivo));
+    soma(14, mec.momentos.includes(esc.momento));
+    soma(14, esc.tempo >= mec.tempo[0] && esc.tempo <= mec.tempo[1]);
+    soma(12, mec.energia === esc.energia);
+    soma(10, mec.barulho <= esc.barulho);
+    soma(10, mec.espacos.includes(esc.espaco));
+    soma(8, mec.formatos.includes(esc.formato));
+    if(esc.inclusao.length){
+      maximo += 6;
+      pontos += 6 * (esc.inclusao.filter(i => mec.inclusao.includes(i)).length / esc.inclusao.length);
+    }
+    let score = Math.round(pontos / maximo * 100);
+    const av = (avaliacoes || {})[mec.id] || 0;
+    score += av * 8;                                   // aprende: funcionou/não funcionou
+    if(Array.isArray(favoritos) && favoritos.includes(mec.id)) score += 5; // favoritos pesam a favor
+    return Math.max(1, Math.min(99, score));
+  }
+  function ranking(esc, avaliacoes, favoritos){
+    return MECANICAS.map(mec => ({mec, score: pontuar(mec, esc, avaliacoes, favoritos)}))
+      .filter(x => x.score >= 0)
+      .sort((a,b) => b.score - a.score);
+  }
+  function fases(tempo){
+    const abertura = Math.max(1, Math.round(tempo * 0.15));
+    const instrucoes = Math.max(1, Math.round(tempo * 0.15));
+    const fechamento = Math.max(1, Math.round(tempo * 0.15));
+    const execucao = tempo - abertura - instrucoes - fechamento;
+    return [{nome:"Abertura", min:abertura}, {nome:"Instruções e organização", min:instrucoes},
+            {nome:"Execução da dinâmica", min:execucao}, {nome:"Fechamento e reflexão", min:fechamento}];
+  }
+  window.PCDinamica = {MECANICAS, pontuar, ranking, fases};
+
+  const form = $("#dinamica-form");
+  if(!form) return;
+  const saida = $("#dinamica-saida"), recomendadasEl = $("#dinamica-recomendadas");
+  const lerJSON = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) ?? padrao; } catch(e){ return padrao; } };
+  let historico = lerJSON("pc-dinamica-historico", []);
+  let avaliacoes = lerJSON("pc-dinamica-avaliacoes", {});
+  let favoritosDin = lerJSON("pc-dinamica-favoritos", []);
+  let atual = null, escolhasAtuais = null;
+
+  const disciplinaEl = $("#d-disciplina"), temasEl = $("#d-temas-sugeridos");
+  function atualizaTemas(){
+    temasEl.innerHTML = (TEMAS_SUGERIDOS[disciplinaEl.value] || [])
+      .map(t => '<option value="'+escHtml(t)+'">').join("");
+  }
+  disciplinaEl.addEventListener("change", atualizaTemas);
+  atualizaTemas();
+
+  function lerEscolhas(){
+    return {
+      etapa: $("#d-etapa").value, ano: $("#d-ano").value.trim() || "minha turma",
+      disciplina: disciplinaEl.value,
+      tema: $("#d-tema").value.trim() || "o tema da aula",
+      objetivo: $("#d-objetivo").value, momento: $("#d-momento").value,
+      tempo: parseInt($("#d-tempo").value, 10), tamanho: $("#d-tamanho").value,
+      formato: $("#d-formato").value, energia: $("#d-energia").value,
+      barulho: parseInt($("#d-barulho").value, 10), espaco: $("#d-espaco").value,
+      materiais: $$('input[name="d-material"]:checked').map(i => i.value),
+      inclusao: $$('input[name="d-inclusao"]:checked').map(i => i.value),
+      semSair: $("#d-sem-sair").checked, semCompeticao: $("#d-sem-competicao").checked,
+      semPago: $("#d-sem-pago").checked
+    };
+  }
+  const OBJETIVO_TXT = {introduzir:"introduzir o conteúdo despertando curiosidade",
+    revisar:"revisar o conteúdo já trabalhado", fixar:"fixar e praticar o conteúdo",
+    avaliar:"avaliar a aprendizagem sem prova", integrar:"integrar a turma",
+    acalmar:"acalmar e concentrar a turma", ativar:"ativar a energia da turma",
+    fechar:"fechar a aula com síntese e despedida"};
+  const FORMATO_TXT = {individual:"trabalho individual", duplas:"trabalho em duplas",
+    grupos:"trabalho em grupos", turma:"turma toda junta"};
+  function organizacao(esc){
+    if(esc.formato === "duplas")
+      return esc.tamanho === "grande"
+        ? "Duplas com o colega do lado (sem arrastar carteira): turma grande pede organização sem deslocamento. Quem sobrar forma um trio."
+        : "Duplas por proximidade; se sobrar um aluno, forme um trio. Troque as duplas na segunda rodada, se houver.";
+    if(esc.formato === "grupos")
+      return esc.tamanho === "grande"
+        ? "Grupos de 5–6 formados por fileiras vizinhas (virar a carteira, sem circular pela sala). Defina papéis: leitor, registrador, porta-voz e controlador do tempo."
+        : "Grupos de 4, misturando níveis. Defina papéis: leitor, registrador, porta-voz e controlador do tempo.";
+    if(esc.formato === "individual")
+      return "Cada aluno no seu lugar, com registro próprio; a socialização acontece em voz alta ao final de cada rodada.";
+    return "Turma toda em círculo ou voltada para o quadro, com combinados de fala (um por vez, objeto da palavra se precisar).";
+  }
+  function montar(esc, item){
+    const mec = item.mec, fs = fases(esc.tempo);
+    const infantil = esc.etapa === "Educação Infantil" || esc.etapa === "Fundamental I";
+    const nome = mec.nome + ": " + esc.tema;
+    const perguntas = (PERGUNTAS_DISCIPLINA[esc.disciplina] || PERGUNTAS_DISCIPLINA["Português"])(esc.tema);
+    const passos = [
+      "Prepare o ambiente em 2 minutos: " + (mec.materiais.includes("nenhum")
+        ? "nenhum material necessário — só organize o espaço e o combinados de atenção."
+        : "separe " + mec.materiais.join(" + ") + " e deixe tudo à mão antes de chamar a turma."),
+      "Abra (" + fs[0].min + " min): " + (infantil
+        ? "\"Hoje a gente vai brincar de aprender " + esc.tema + ". Quem topa?\" Mostre o que vai acontecer em uma frase simples."
+        : "\"Em " + esc.tempo + " minutos, vocês vão " + OBJETIVO_TXT[esc.objetivo] + " trabalhando " + esc.tema + ". No fim, cada um sai sabendo explicar o essencial.\""),
+      "Explique as regras (" + fs[1].min + " min): a dinâmica é " + mec.acao + ". " + organizacao(esc) +
+        " Combine o sinal de silêncio e o tempo de cada rodada antes de começar.",
+      "Execute (" + fs[2].min + " min): conduza as rodadas usando as perguntas/exemplos abaixo, circule pela sala observando quem travou e faça perguntas de ajuda em vez de dar a resposta." +
+        (mec.competicao ? " Pontuação simples: 1 ponto por acerto/participação completa; empate se resolve com uma pergunta-desafio. Valorize o esforço, não só o placar." : " Sem placar: o critério é todo mundo participar e registrar."),
+      "Feche (" + fs[3].min + " min): peça para 2 ou 3 alunos explicarem " + esc.tema + " com as próprias palavras e aplique o bilhete de saída (abaixo)."
+    ];
+    const adaptacoes = esc.inclusao.map(i => ADAPTACOES[i]).filter(Boolean);
+    const diario = "Dinâmica \"" + nome + "\" (" + esc.disciplina + ", " + esc.ano + ", " + esc.tempo +
+      " min): " + mec.acao + ", em " + FORMATO_TXT[esc.formato] + ", para " + OBJETIVO_TXT[esc.objetivo] +
+      ". Fechamento com reflexão coletiva e bilhete de saída.";
+    return {mec, score:item.score, nome, fases:fs, passos, perguntas, adaptacoes, diario,
+      objetivo:"Ao final, a turma terá trabalhado " + esc.tema + " (" + esc.disciplina + ", " + esc.ano +
+        ") com o objetivo de " + OBJETIVO_TXT[esc.objetivo] + ", em " + FORMATO_TXT[esc.formato] + "."};
+  }
+  function textoPlano(esc, d){
+    return ["DINÂMICA: " + d.nome.toUpperCase(),
+      "Combina " + d.score + "% com sua turma · " + esc.disciplina + " · " + esc.ano + " (" + esc.etapa + ") · " + esc.tempo + " min",
+      "Habilidade BNCC (cole o código oficial que você trabalha): __________",
+      "", "OBJETIVO", d.objetivo, "",
+      "FASES", d.fases.map(f => "- " + f.nome + ": " + f.min + " min").join("\n"),
+      "", "PASSO A PASSO", d.passos.map((p,i) => (i+1) + ". " + p).join("\n"),
+      "", "PERGUNTAS/EXEMPLOS DO TEMA", d.perguntas.map(p => "- " + p).join("\n"),
+      d.adaptacoes.length ? "\nADAPTAÇÕES DE INCLUSÃO\n" + d.adaptacoes.map(a => "- " + a).join("\n") : "",
+      "", "BILHETE DE SAÍDA", "Cada aluno escreve (ou desenha, na Educação Infantil): uma coisa que aprendeu sobre " +
+        esc.tema + " e uma dúvida que ficou.",
+      "", "REGISTRO PARA O DIÁRIO", d.diario].filter(Boolean).join("\n");
+  }
+  function recomendadas(esc){
+    const posts = window.DINAMICAS_POSTS || [];
+    return posts.map(p => {
+      let s = 0;
+      if(p.etapa === esc.etapa) s += 50; else if(p.etapa === "Todos") s += 30;
+      if(Math.abs(p.tempo - esc.tempo) <= 5) s += 30; else if(p.tempo <= esc.tempo) s += 15;
+      if(norm(p.titulo + " " + p.resumo).includes(norm(esc.tema).split(" ")[0])) s += 20;
+      return {p, s};
+    }).sort((a,b) => b.s - a.s).slice(0, 3);
+  }
+  function desenha(esc, d){
+    const fav = favoritosDin.includes(d.mec.id);
+    saida.innerHTML =
+      '<div class="dinamica-cab"><span class="etiqueta" style="background:#FFC400">Combina '+d.score+'% com sua turma</span>'+
+      '<h3>'+escHtml(d.nome)+'</h3><p>'+escHtml(d.objetivo)+'</p>'+
+      '<div class="plano-tempos">'+d.fases.map(f =>
+        '<span>'+escHtml(f.nome)+' <strong>'+f.min+' min</strong></span>').join("")+'</div></div>'+
+      '<h4>Passo a passo</h4><ol class="dinamica-passos">'+
+        d.passos.map(p => '<li>'+escHtml(p)+'</li>').join("")+'</ol>'+
+      '<h4>Perguntas e exemplos de '+escHtml(esc.tema)+'</h4><ul>'+
+        d.perguntas.map(p => '<li>'+escHtml(p)+'</li>').join("")+'</ul>'+
+      '<h4>Variações</h4><ul>'+
+      '<li><strong>Mais fácil:</strong> reduza as rodadas, dê exemplos resolvidos antes e permita consultar o caderno.</li>'+
+      '<li><strong>Mais difícil:</strong> acrescente um desafio final sem consulta e peça justificativa de cada resposta.</li>'+
+      '<li><strong>Sem material:</strong> transforme cartões/registros em fala e quadro — a mecânica continua a mesma.</li>'+
+      '<li><strong>Turma grande (35+):</strong> trabalhe por fileiras, sem deslocamento, com porta-voz por grupo e tempo visível no quadro.</li></ul>'+
+      (d.adaptacoes.length ? '<h4>Adaptações de inclusão</h4><ul>'+
+        d.adaptacoes.map(a => '<li>'+escHtml(a)+'</li>').join("")+'</ul>' : '')+
+      '<h4>Fechamento e avaliação rápida</h4><p>Bilhete de saída: cada aluno escreve'+
+        (esc.etapa === "Educação Infantil" ? " (ou desenha)" : "")+
+        ' uma coisa que aprendeu sobre '+escHtml(esc.tema)+' e uma dúvida que ficou. '+
+        'Competências gerais da BNCC envolvidas: conhecimento, comunicação, pensamento crítico e responsabilidade.</p>'+
+      '<label class="campo">Habilidade BNCC (cole o código oficial que você trabalha)' +
+      '<input type="text" id="d-bncc-saida" placeholder="Ex.: código conferido no documento oficial"></label>'+
+      '<h4>Texto pronto para o diário</h4><p class="dinamica-diario">'+escHtml(d.diario)+'</p>'+
+      '<div class="linha dinamica-acoes">'+
+      '<button class="btn btn-verde" id="d-copiar" type="button">Copiar dinâmica</button>'+
+      '<button class="btn btn-amarelo" id="d-imprimir" type="button">🖨 Imprimir ficha</button>'+
+      '<a class="btn" id="d-whats" target="_blank" rel="noopener" href="https://wa.me/?text='+
+        encodeURIComponent(textoPlano(esc, d).slice(0, 900))+'">WhatsApp</a>'+
+      '<button class="btn" id="d-favoritar" type="button" aria-pressed="'+fav+'">'+(fav?"★ Favoritada":"☆ Favoritar")+'</button>'+
+      '<button class="btn" id="d-kit" type="button">🧺 Adicionar ao kit</button>'+
+      '<button class="btn btn-azul" id="d-apresentar" type="button">▶ Apresentar na sala</button>'+
+      '<button class="btn btn-vermelho" id="d-outra" type="button">🔀 Gerar outra variação</button></div>'+
+      '<div class="linha" style="margin-top:14px"><span style="font-weight:800">Funcionou na sua turma?</span>'+
+      '<button class="chip" id="d-funcionou" type="button">👍 Funcionou</button>'+
+      '<button class="chip" id="d-nao-funcionou" type="button">👎 Não funcionou</button>'+
+      '<span id="d-avaliacao-info" style="font-weight:600"></span></div>'+
+      '<div class="plano-cta"><p><strong>Quer dinâmicas e planejamentos prontos para o ano todo?</strong> '+
+      'O Pack Professor Cansado tem 3.560 planejamentos BNCC por R$ 37.</p>'+
+      '<div class="linha"><a class="btn btn-amarelo" href="https://profcansado.github.io/">Quero o Pack — Kiwify</a>'+
+      '<a class="btn" href="https://pay.hotmart.com/V108846732U?checkoutMode=10">Comprar na Hotmart</a></div></div>';
+    const recs = recomendadas(esc);
+    recomendadasEl.innerHTML = recs.length
+      ? '<h4 style="margin-top:26px">Dinâmicas já publicadas que combinam</h4><ul class="dinamica-recs">'+
+        recs.map(({p}) => '<li><a href="'+p.url+'">'+escHtml(p.titulo)+'</a> <span>· '+escHtml(p.etapa)+
+          ' · ⏱ '+p.tempo+' min</span></li>').join("")+'</ul>' : "";
+    ligaAcoes(esc, d);
+    saida.scrollIntoView({block:"nearest"});
+  }
+  function ligaAcoes(esc, d){
+    $("#d-copiar").addEventListener("click", async e => {
+      const bncc = $("#d-bncc-saida").value.trim();
+      const txt = textoPlano(esc, d) + (bncc ? "\nHabilidade BNCC: " + bncc : "");
+      try { await navigator.clipboard.writeText(txt); e.target.textContent = "Dinâmica copiada ✓"; }
+      catch(err){ e.target.textContent = "Não consegui copiar"; }
+      setTimeout(() => e.target.textContent = "Copiar dinâmica", 2400);
+    });
+    $("#d-imprimir").addEventListener("click", () => {
+      document.body.classList.add("imprimir-dinamica"); print();
+      setTimeout(() => document.body.classList.remove("imprimir-dinamica"), 500);
+    });
+    $("#d-favoritar").addEventListener("click", e => {
+      favoritosDin = favoritosDin.includes(d.mec.id)
+        ? favoritosDin.filter(id => id !== d.mec.id) : [...favoritosDin, d.mec.id];
+      localStorage.setItem("pc-dinamica-favoritos", JSON.stringify(favoritosDin));
+      const fav = favoritosDin.includes(d.mec.id);
+      e.target.textContent = fav ? "★ Favoritada" : "☆ Favoritar";
+      e.target.setAttribute("aria-pressed", fav);
+    });
+    $("#d-kit").addEventListener("click", e => {
+      let kit = [];
+      try { kit = JSON.parse(localStorage.getItem("pc-kit")) || []; } catch(err){}
+      const slug = "gerada-" + d.mec.id;
+      if(!kit.some(i => i.slug === slug)){
+        const dias = ["seg","ter","qua","qui","sex"];
+        const usados = new Set(kit.map(i => i.dia));
+        kit.push({slug, titulo: d.nome, url: "dinamica.html", tempo: esc.tempo,
+                  dia: dias.find(x => !usados.has(x)) || "seg"});
+        localStorage.setItem("pc-kit", JSON.stringify(kit));
+        if(typeof pintaContadorKit === "function") pintaContadorKit();
+      }
+      e.target.textContent = "✓ No kit da semana";
+    });
+    const avalia = valor => {
+      avaliacoes[d.mec.id] = valor;
+      localStorage.setItem("pc-dinamica-avaliacoes", JSON.stringify(avaliacoes));
+      $("#d-avaliacao-info").textContent = valor > 0
+        ? "Anotado! Mecânicas assim sobem no ranking das próximas gerações."
+        : "Anotado. Vou sugerir menos esse tipo de mecânica para você.";
+    };
+    $("#d-funcionou").addEventListener("click", () => avalia(1));
+    $("#d-nao-funcionou").addEventListener("click", () => avalia(-1));
+    $("#d-outra").addEventListener("click", () => gera(true));
+    $("#d-apresentar").addEventListener("click", () => apresenta(d));
+  }
+  function apresenta(d){
+    let i = 0;
+    const tela = document.createElement("div");
+    tela.className = "apresentacao"; tela.setAttribute("role","dialog");
+    tela.setAttribute("aria-label","Apresentação: " + d.nome);
+    tela.innerHTML = '<div class="ap-topo"><span>'+escHtml(d.nome)+'</span>'+
+      '<button type="button" class="ap-fechar" aria-label="Fechar">✕</button></div>'+
+      '<div class="ap-passo" aria-live="polite"></div><div class="ap-pontos"></div>'+
+      '<div class="ap-nav"><button type="button" class="btn ap-antes">← Anterior</button>'+
+      '<span class="ap-conta"></span><button type="button" class="btn btn-amarelo ap-depois">Próximo →</button></div>';
+    document.body.appendChild(tela); document.body.style.overflow = "hidden";
+    const pinta = () => {
+      $(".ap-passo", tela).innerHTML = '<span class="ap-num">Passo '+(i+1)+'</span><p>'+escHtml(d.passos[i])+"</p>";
+      $(".ap-conta", tela).textContent = (i+1) + " de " + d.passos.length;
+      $(".ap-pontos", tela).innerHTML = d.passos.map((_,j) => '<i class="'+(j===i?"atual":"")+'"></i>').join("");
+      $(".ap-antes", tela).disabled = i === 0;
+      $(".ap-depois", tela).textContent = i === d.passos.length-1 ? "Terminar ✓" : "Próximo →";
+    };
+    const fecha = () => { tela.remove(); document.body.style.overflow = "";
+      document.removeEventListener("keydown", teclas); };
+    const avanca = delta => {
+      if(delta > 0 && i === d.passos.length-1){ fecha(); return; }
+      i = Math.max(0, Math.min(d.passos.length-1, i + delta)); pinta();
+    };
+    const teclas = e => {
+      if(e.key === "ArrowRight" || e.key === " "){ e.preventDefault(); avanca(1); }
+      else if(e.key === "ArrowLeft") avanca(-1);
+      else if(e.key === "Escape") fecha();
+    };
+    document.addEventListener("keydown", teclas);
+    $(".ap-depois", tela).addEventListener("click", () => avanca(1));
+    $(".ap-antes", tela).addEventListener("click", () => avanca(-1));
+    $(".ap-fechar", tela).addEventListener("click", fecha);
+    if(tela.requestFullscreen) tela.requestFullscreen().catch(()=>{});
+    pinta();
+  }
+  function gera(outra){
+    const esc = lerEscolhas();
+    escolhasAtuais = esc;
+    let rank = ranking(esc, avaliacoes, favoritosDin);
+    if(!rank.length){
+      saida.innerHTML = "<p><strong>Nenhuma mecânica passou nos filtros.</strong> " +
+        "Tente liberar um material (papel e lápis resolve a maioria) ou aumentar o tempo.</p>";
+      recomendadasEl.innerHTML = "";
+      return;
+    }
+    if(outra && atual){
+      const semAtual = rank.filter(x => x.mec.id !== atual.mec.id);
+      const novas = semAtual.filter(x => !historico.includes(x.mec.id));
+      rank = novas.length ? novas : semAtual;
+    } else if(historico.length){
+      const novas = rank.filter(x => !historico.includes(x.mec.id));
+      if(novas.length && novas[0].score >= rank[0].score - 4) rank = novas;
+    }
+    atual = montar(esc, rank[0]);
+    historico = [atual.mec.id, ...historico.filter(id => id !== atual.mec.id)].slice(0, 8);
+    localStorage.setItem("pc-dinamica-historico", JSON.stringify(historico));
+    desenha(esc, atual);
+  }
+  form.addEventListener("submit", e => { e.preventDefault(); gera(false); });
+  const btnSurpreenda = $("#d-surpreenda");
+  if(btnSurpreenda) btnSurpreenda.addEventListener("click", () => {
+    const sorteia = arr => arr[Math.floor(Math.random()*arr.length)];
+    const etapa = sorteia(["Fundamental I","Fundamental II","Ensino Médio"]);
+    $("#d-etapa").value = etapa;
+    $("#d-ano").value = etapa === "Ensino Médio" ? sorteia(["1ª série","2ª série","3ª série"])
+      : etapa === "Fundamental I" ? sorteia(["3º ano","4º ano","5º ano"]) : sorteia(["6º ano","7º ano","8º ano","9º ano"]);
+    disciplinaEl.value = sorteia(Object.keys(TEMAS_SUGERIDOS));
+    atualizaTemas();
+    $("#d-tema").value = sorteia(TEMAS_SUGERIDOS[disciplinaEl.value]);
+    $("#d-objetivo").value = sorteia(["introduzir","revisar","fixar","integrar","ativar"]);
+    $("#d-momento").value = sorteia(["abertura","desenvolvimento","fechamento"]);
+    $("#d-tempo").value = sorteia(["10","15","20","30"]);
+    $("#d-formato").value = sorteia(["duplas","grupos","turma"]);
+    $("#d-energia").value = sorteia(["calma","moderada","alta"]);
+    gera(false);
+  });
+  window.PCDinamica.gerarParaTeste = (esc, outra) => {
+    const rank = ranking(esc, avaliacoes, favoritosDin);
+    return rank.length ? montar(esc, rank[0]) : null;
+  };
+})();
+
 })();
