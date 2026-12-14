@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gerador Inteligente de Dinâmica — Professor Cansado</title>
-<meta name="description" content="Descreva sua turma, o tema e o tempo disponível: o gerador monta uma dinâmica completa e aplicável, com passo a passo, falas do professor, adaptações de inclusão e texto para o diário.">
+<title>Gerador de Dinâmica — só papel e caneta — Professor Cansado</title>
+<meta name="description" content="Dinâmica legal para uma única aula, usando no máximo papel e caneta: descreva a turma, o tema e o tempo, e o gerador monta o passo a passo completo, sem nenhuma preparação.">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -20,100 +21,90 @@
 <header class="site"><div class="header-in">
 <a class="logo" href="index.html">Professor<br><span class="l2">Cansado</span>
 <small>Dinâmicas · BNCC · Escola pública</small></a>
-<nav class="menu" aria-label="Seções do blog"><a href="index.html" class="">Início</a><a href="dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="noticias-da-educacao.html" class="">Notícias da Educação</a><a href="dicas-de-aula.html" class="">Dicas de Aula</a><a href="escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a><a href="dinamica.html" class="ativo">✨ Gerador de Dinâmica</a><a href="gerador.html" class="">Gerador de Plano</a><a href="ferramentas.html" class="">Ferramentas da Sala</a><a href="quiz.html" class="">Quiz</a><a href="kit.html" class="">🧺 Kit da Semana</a><a href="favoritos.html" class=" fav">★ Favoritos</a></nav>
+<nav class="menu" aria-label="Seções do blog"><a href="index.html" class="">Início</a><a href="dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="noticias-da-educacao.html" class="">Notícias da Educação</a><a href="dicas-de-aula.html" class="">Dicas de Aula</a><a href="escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a><a href="dinamica.html" class="ativo">✨ Gerador de Dinâmica</a><a href="leitura.html" class="">📚 Leitura</a><a href="ferramentas.html" class="">Ferramentas da Sala</a><a href="quiz.html" class="">Quiz</a><a href="kit.html" class="">🧺 Kit da Semana</a><a href="favoritos.html" class=" fav">★ Favoritos</a></nav>
 <button class="btn-tema" id="alternar-tema" type="button" aria-label="Alternar modo escuro" title="Modo escuro">🌙</button>
 </div></header>
 <div class="marquee" aria-hidden="true"><div class="trilho"><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span></div></div>
 
 <main class="wrap">
-<section class="hero" style="padding:40px 0 6px">
-<h1 style="max-width:none">Gerador inteligente <span class="verm">de dinâmica</span></h1>
-<p class="sub">Não é sorteio: é um motor que cruza etapa, objetivo, tempo, energia, espaço, materiais e inclusão com 28 mecânicas de sala de aula — e monta a dinâmica completa com o seu tema. Ele aprende com o que funcionou na sua turma.</p>
+<section class="hero hero-dinamica"><svg class="formas" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<circle cx="1075" cy="40" r="170" fill="#FFC400"/><circle cx="1075" cy="40" r="105" fill="#FFF6E9"/>
+<path d="M790 460 A165 165 0 0 1 1120 460 Z" fill="#1649C8"/>
+<rect x="905" y="255" width="105" height="105" rx="22" fill="#E63B2E" transform="rotate(10 957 307)"/>
+<circle cx="735" cy="105" r="38" fill="#159A6C"/><path d="M650 285 h100 l-50 88 Z" fill="#FF8FA3"/>
+<g fill="#17203A"><circle cx="640" cy="60" r="5"/><circle cx="680" cy="60" r="5"/><circle cx="720" cy="60" r="5"/>
+<circle cx="640" cy="95" r="5"/><circle cx="680" cy="95" r="5"/><circle cx="720" cy="95" r="5"/>
+<circle cx="640" cy="130" r="5"/><circle cx="680" cy="130" r="5"/><circle cx="720" cy="130" r="5"/></g>
+</svg>
+<p class="din-eyebrow">Gerador inteligente de dinâmica</p>
+<h1>Dinâmica legal, <span class="marcado">só papel</span> <span class="verm">e caneta</span></h1>
+<p class="sub">Para fazer numa única aula, sem preparar nada antes: o motor cruza sua turma, o tema, o objetivo e o tempo com 32 mecânicas que usam no máximo a folha e a caneta dos alunos — e monta tudo pronto para aplicar.</p>
+<ul class="din-selos" aria-label="Promessa do gerador">
+<li>✏️ Só papel e caneta</li><li>🕐 Cabe numa aula</li><li>⚡ Zero preparação</li>
+</ul>
 <div class="hero-acoes">
 <button class="btn btn-amarelo" id="d-surpreenda" type="button">🎲 Surpreenda-me</button>
 <a class="btn" href="dinamicas-e-jogos.html">Ver dinâmicas publicadas</a>
 </div>
 </section>
-<div class="gerador-grade">
-<form class="ferr" id="dinamica-form" aria-label="Dados da dinâmica">
-<h2>🎯 Sua turma, sua aula</h2>
-<label class="campo">Etapa
-<select id="d-etapa"><option>Educação Infantil</option><option>Fundamental I</option>
-<option selected>Fundamental II</option><option>Ensino Médio</option></select></label>
+<div class="gerador-grade din-grade">
+<form id="dinamica-form" aria-label="Dados da dinâmica">
+<section class="din-bloco din-bloco-turma">
+<h2><span class="din-num">1</span> Sua turma</h2>
+<div class="campo"><span class="din-rotulo" id="rot-etapa">Etapa</span>
+<div class="din-chips" role="group"><button type="button" class="din-chip" data-grupo="etapa" data-valor="Educação Infantil" aria-pressed="false">Educação Infantil</button><button type="button" class="din-chip" data-grupo="etapa" data-valor="Fundamental I" aria-pressed="false">Fundamental I</button><button type="button" class="din-chip" data-grupo="etapa" data-valor="Fundamental II" aria-pressed="true">Fundamental II</button><button type="button" class="din-chip" data-grupo="etapa" data-valor="Ensino Médio" aria-pressed="false">Ensino Médio</button></div><input type="hidden" id="d-etapa" value="Fundamental II"></div>
 <label class="campo">Ano/série <input id="d-ano" type="text" value="7º ano"></label>
+<div class="campo"><span class="din-rotulo">Tamanho da turma</span>
+<div class="din-chips" role="group"><button type="button" class="din-chip" data-grupo="tamanho" data-valor="pequena" aria-pressed="false">Pequena · até 20</button><button type="button" class="din-chip" data-grupo="tamanho" data-valor="media" aria-pressed="true">Média · 21–34</button><button type="button" class="din-chip" data-grupo="tamanho" data-valor="grande" aria-pressed="false">Grande · 35+</button></div><input type="hidden" id="d-tamanho" value="media"></div>
+<div class="campo"><span class="din-rotulo">Formato</span>
+<div class="din-chips" role="group"><button type="button" class="din-chip" data-grupo="formato" data-valor="individual" aria-pressed="false">Individual</button><button type="button" class="din-chip" data-grupo="formato" data-valor="duplas" aria-pressed="true">Duplas</button><button type="button" class="din-chip" data-grupo="formato" data-valor="grupos" aria-pressed="false">Grupos</button><button type="button" class="din-chip" data-grupo="formato" data-valor="turma" aria-pressed="false">Turma toda</button></div><input type="hidden" id="d-formato" value="duplas"></div>
+</section>
+<section class="din-bloco din-bloco-tema">
+<h2><span class="din-num">2</span> Seu tema</h2>
 <label class="campo">Disciplina
 <select id="d-disciplina"><option selected>Português</option><option>Matemática</option>
 <option>Ciências</option><option>História</option><option>Geografia</option><option>Arte</option>
 <option>Educação Física</option><option>Inglês</option><option>Ensino Religioso</option>
 <option>Projeto de Vida</option></select></label>
-<label class="campo">Conteúdo/tema <input id="d-tema" type="text" value="interpretação de texto" list="d-temas-sugeridos">
+<label class="campo">Conteúdo/tema da aula <input id="d-tema" type="text" value="interpretação de texto" list="d-temas-sugeridos">
 <datalist id="d-temas-sugeridos"></datalist></label>
-<label class="campo">Objetivo da dinâmica
-<select id="d-objetivo">
-<option value="introduzir">Introduzir conteúdo novo</option>
-<option value="revisar" selected>Revisar o que já foi trabalhado</option>
-<option value="fixar">Fixar / praticar</option>
-<option value="avaliar">Avaliar sem prova</option>
-<option value="integrar">Integrar a turma</option>
-<option value="acalmar">Acalmar a turma</option>
-<option value="ativar">Ativar a energia</option>
-<option value="fechar">Fechar a aula / despedida</option></select></label>
-<label class="campo">Momento da aula
-<select id="d-momento"><option value="abertura">Abertura</option>
-<option value="desenvolvimento" selected>Desenvolvimento</option>
-<option value="fechamento">Fechamento</option></select></label>
-<label class="campo">Tempo disponível
-<select id="d-tempo"><option>5</option><option>10</option><option selected>15</option>
-<option>20</option><option>30</option><option>45</option></select></label>
-<label class="campo">Tamanho da turma
-<select id="d-tamanho"><option value="pequena">Pequena (até 20)</option>
-<option value="media" selected>Média (21–34)</option>
-<option value="grande">Grande (35+)</option></select></label>
-<label class="campo">Formato
-<select id="d-formato"><option value="individual">Individual</option>
-<option value="duplas" selected>Duplas</option><option value="grupos">Grupos</option>
-<option value="turma">Turma toda</option></select></label>
-<label class="campo">Energia desejada
-<select id="d-energia"><option value="calma">Calma</option>
-<option value="moderada" selected>Moderada</option><option value="alta">Alta</option></select></label>
-<label class="campo">Barulho aceitável
-<select id="d-barulho"><option value="1">Quase silêncio</option>
-<option value="2" selected>Conversa controlada</option>
-<option value="3">Pode fazer barulho</option></select></label>
-<label class="campo">Espaço
-<select id="d-espaco"><option value="sala" selected>Sala comum</option>
-<option value="fixas">Sala com carteiras fixas</option>
-<option value="patio">Pátio</option><option value="quadra">Quadra</option></select></label>
-<fieldset class="campo"><legend>Materiais disponíveis</legend>
-<label class="check-item"><input type="checkbox" name="d-material" value="nenhum"> Nenhum material</label>
-<label class="check-item"><input type="checkbox" name="d-material" value="papel" checked> Papel e lápis</label>
-<label class="check-item"><input type="checkbox" name="d-material" value="quadro" checked> Quadro</label>
-<label class="check-item"><input type="checkbox" name="d-material" value="celular"> Celular dos alunos</label>
-<label class="check-item"><input type="checkbox" name="d-material" value="reciclado"> Material reciclado</label>
-<label class="check-item"><input type="checkbox" name="d-material" value="impressos"> Impressos / cartas</label>
+<div class="campo"><span class="din-rotulo">Tempo que você tem</span>
+<div class="din-chips" role="group"><button type="button" class="din-chip" data-grupo="tempo" data-valor="5" aria-pressed="false">5 min</button><button type="button" class="din-chip" data-grupo="tempo" data-valor="10" aria-pressed="false">10 min</button><button type="button" class="din-chip" data-grupo="tempo" data-valor="15" aria-pressed="true">15 min</button><button type="button" class="din-chip" data-grupo="tempo" data-valor="20" aria-pressed="false">20 min</button><button type="button" class="din-chip" data-grupo="tempo" data-valor="30" aria-pressed="false">30 min</button><button type="button" class="din-chip" data-grupo="tempo" data-valor="40" aria-pressed="false">40 min</button><button type="button" class="din-chip" data-grupo="tempo" data-valor="50" aria-pressed="false">Aula toda · 50 min</button></div><input type="hidden" id="d-tempo" value="15"></div>
+<div class="campo"><span class="din-rotulo">Momento da aula</span>
+<div class="din-chips" role="group"><button type="button" class="din-chip" data-grupo="momento" data-valor="abertura" aria-pressed="false">Abertura</button><button type="button" class="din-chip" data-grupo="momento" data-valor="desenvolvimento" aria-pressed="true">Desenvolvimento</button><button type="button" class="din-chip" data-grupo="momento" data-valor="fechamento" aria-pressed="false">Fechamento</button></div><input type="hidden" id="d-momento" value="desenvolvimento"></div>
+</section>
+<section class="din-bloco din-bloco-objetivo">
+<h2><span class="din-num">3</span> Seu objetivo</h2>
+<div class="campo"><span class="din-rotulo">O que a dinâmica precisa fazer?</span>
+<div class="din-chips" role="group"><button type="button" class="din-chip" data-grupo="objetivo" data-valor="introduzir" aria-pressed="false">Introduzir conteúdo</button><button type="button" class="din-chip" data-grupo="objetivo" data-valor="revisar" aria-pressed="true">Revisar</button><button type="button" class="din-chip" data-grupo="objetivo" data-valor="fixar" aria-pressed="false">Fixar / praticar</button><button type="button" class="din-chip" data-grupo="objetivo" data-valor="avaliar" aria-pressed="false">Avaliar sem prova</button><button type="button" class="din-chip" data-grupo="objetivo" data-valor="integrar" aria-pressed="false">Integrar a turma</button><button type="button" class="din-chip" data-grupo="objetivo" data-valor="acalmar" aria-pressed="false">Acalmar</button><button type="button" class="din-chip" data-grupo="objetivo" data-valor="ativar" aria-pressed="false">Ativar a energia</button><button type="button" class="din-chip" data-grupo="objetivo" data-valor="fechar" aria-pressed="false">Fechar a aula</button></div><input type="hidden" id="d-objetivo" value="revisar"></div>
+<div class="campo"><span class="din-rotulo">Energia desejada</span>
+<div class="din-chips" role="group"><button type="button" class="din-chip" data-grupo="energia" data-valor="calma" aria-pressed="false">Calma</button><button type="button" class="din-chip" data-grupo="energia" data-valor="moderada" aria-pressed="true">Moderada</button><button type="button" class="din-chip" data-grupo="energia" data-valor="alta" aria-pressed="false">Alta</button></div><input type="hidden" id="d-energia" value="moderada"></div>
+<div class="campo"><span class="din-rotulo">Barulho aceitável</span>
+<div class="din-chips" role="group"><button type="button" class="din-chip" data-grupo="barulho" data-valor="1" aria-pressed="false">Quase silêncio</button><button type="button" class="din-chip" data-grupo="barulho" data-valor="2" aria-pressed="true">Conversa controlada</button><button type="button" class="din-chip" data-grupo="barulho" data-valor="3" aria-pressed="false">Pode fazer barulho</button></div><input type="hidden" id="d-barulho" value="2"></div>
+<fieldset class="campo din-checks"><legend>Inclusão — adaptações desejadas</legend>
+<label class="din-check"><input type="checkbox" name="d-inclusao" value="autista"><span>Aluno autista / rotina previsível</span></label>
+<label class="din-check"><input type="checkbox" name="d-inclusao" value="tdah"><span>TDAH / precisa de movimento</span></label>
+<label class="din-check"><input type="checkbox" name="d-inclusao" value="visao"><span>Baixa visão</span></label>
+<label class="din-check"><input type="checkbox" name="d-inclusao" value="mobilidade"><span>Mobilidade reduzida</span></label>
+<label class="din-check"><input type="checkbox" name="d-inclusao" value="timido"><span>Aluno tímido / não expor</span></label>
+<label class="din-check"><input type="checkbox" id="d-sem-competicao"><span>Sem competição</span></label>
 </fieldset>
-<fieldset class="campo"><legend>Inclusão — adaptações desejadas</legend>
-<label class="check-item"><input type="checkbox" name="d-inclusao" value="autista"> Aluno autista / rotina visual</label>
-<label class="check-item"><input type="checkbox" name="d-inclusao" value="tdah"> TDAH / precisa de movimento</label>
-<label class="check-item"><input type="checkbox" name="d-inclusao" value="visao"> Baixa visão</label>
-<label class="check-item"><input type="checkbox" name="d-inclusao" value="mobilidade"> Mobilidade reduzida</label>
-<label class="check-item"><input type="checkbox" name="d-inclusao" value="timido"> Aluno tímido / não expor</label>
-</fieldset>
-<fieldset class="campo"><legend>Restrições</legend>
-<label class="check-item"><input type="checkbox" id="d-sem-sair"> Sem sair da sala</label>
-<label class="check-item"><input type="checkbox" id="d-sem-competicao"> Sem competição</label>
-<label class="check-item"><input type="checkbox" id="d-sem-pago" checked> Sem material pago</label>
-</fieldset>
-<button class="btn btn-vermelho" type="submit" style="width:100%">✨ Gerar minha dinâmica</button>
+</section>
+<button class="btn btn-vermelho din-gerar" type="submit">✨ Gerar minha dinâmica</button>
+<p class="din-promessa">Só papel e caneta. Uma aula. Zero preparação.</p>
 </form>
-<section class="ferr plano-resultado" aria-label="Dinâmica gerada">
+<section class="ferr plano-resultado din-resultado" aria-label="Dinâmica gerada">
 <h2>🎲 Sua dinâmica</h2>
-<div id="dinamica-saida"><p>Preencha ao lado (ou toque em <strong>Surpreenda-me</strong>) e gere uma dinâmica completa: nome, fases com minutos, passo a passo com falas sugeridas, perguntas do tema, variações, adaptações e texto para o diário.</p></div>
+<div id="dinamica-saida"><div class="din-vazio">
+<p class="din-vazio-titulo">Papel, caneta e<br>uma aula só.</p>
+<p>Escolha turma, tema e objetivo — ou toque em <strong>Surpreenda-me</strong> — e receba a dinâmica completa: nome, fases com minutos, passo a passo com falas sugeridas, perguntas do tema, variações, adaptações e texto para o diário.</p>
+<ul class="din-selos din-selos-menor"><li>✏️ Papel e caneta (ou nada)</li><li>⚡ Preparação: nenhuma</li></ul>
+</div></div>
 <div id="dinamica-recomendadas"></div>
 </section>
 </div>
 </main>
-<script>window.DINAMICAS_POSTS=[{"titulo": "Jogos de tabuleiro na aula: 5 jogos prontos com o que você já tem", "url": "artigos/jogos-de-tabuleiro-na-aula.html", "etapa": "Fundamental I", "tempo": 30, "resumo": "Dado, cartas e tampinhas viram aula de português, matemática e ciências — sem comprar nada e sem preparar a noite inteira."}, {"titulo": "Famílias silábicas para imprimir: jogos de alfabetização que vão além do BA-BE-BI-BO-BU", "url": "artigos/familias-silabicas-jogos-alfabetizacao.html", "etapa": "Educação Infantil", "tempo": 20, "resumo": "Repetir BA-BE-BI-BO-BU em coro não alfabetiza ninguém sozinho. Com cartas impressas, pescaria e bingo, a criança descobre a sílaba brincando — e lê a primeira palavra sem perceber."}, {"titulo": "Ditado divertido: 5 jeitos de transformar o ditado em jogo", "url": "artigos/ditado-divertido-em-jogo.html", "etapa": "Fundamental I", "tempo": 15, "resumo": "O ditado não precisa ser silêncio, medo e nota vermelha — pode ser corrida, mistério e risada, e ainda ensinar mais."}, {"titulo": "Brincadeiras de roda e jogos tradicionais: o pátio que ensina sem custar nada", "url": "artigos/brincadeiras-de-roda-jogos-tradicionais.html", "etapa": "Todos", "tempo": 20, "resumo": "Ciranda, amarelinha, pular corda: as brincadeiras de antigamente ensinam ritmo, cooperação e regras — e custam zero. É só lembrar como se brinca."}, {"titulo": "Recreio dirigido: brincadeiras que organizam o pátio", "url": "artigos/recreio-dirigido-brincadeiras-patio.html", "etapa": "Todos", "tempo": 15, "resumo": "Recreio sem direção vira correria, briga e acidente. Com três brincadeiras organizadas por dia, o pátio vira o melhor momento da escola — e a turma volta calma para a sala."}, {"titulo": "Música na sala de aula: 5 jeitos de usar música para ensinar", "url": "artigos/musica-na-sala-de-aula.html", "etapa": "Todos", "tempo": 15, "resumo": "Você não precisa saber cantar nem tocar nada: uma música no começo da aula, um ritmo para decorar e uma paródia no fim do bimestre ensinam mais que muita explicação."}];</script>
+<script>window.DINAMICAS_POSTS=[{"titulo": "Ditado divertido: 5 jeitos de transformar o ditado em jogo", "url": "artigos/ditado-divertido-em-jogo.html", "etapa": "Fundamental I", "tempo": 15, "resumo": "O ditado não precisa ser silêncio, medo e nota vermelha — pode ser corrida, mistério e risada, e ainda ensinar mais."}, {"titulo": "Música na sala de aula: 5 jeitos de usar música para ensinar", "url": "artigos/musica-na-sala-de-aula.html", "etapa": "Todos", "tempo": 15, "resumo": "Você não precisa saber cantar nem tocar nada: uma música no começo da aula, um ritmo para decorar e uma paródia no fim do bimestre ensinam mais que muita explicação."}];</script>
 
 <footer class="site"><div class="wrap">
 <div class="cols">
@@ -122,7 +113,7 @@
 <p><a href="https://www.instagram.com/profcansado">Instagram @profcansado</a></p></div>
 <div><h2 style="font-size:18px">Seções</h2><ul><li><a href="dinamicas-e-jogos.html">Dinâmicas e Jogos</a></li><li><a href="planejamentos-e-bncc.html">Planejamentos e BNCC</a></li><li><a href="noticias-da-educacao.html">Notícias da Educação</a></li><li><a href="dicas-de-aula.html">Dicas de Aula</a></li><li><a href="escola-publica-e-cansaco.html">Escola Pública e Cansaço</a></li>
 <li><a href="dinamica.html">Gerador Inteligente de Dinâmica</a></li>
-<li><a href="gerador.html">Gerador de Plano de Aula</a></li>
+<li><a href="leitura.html">Seção Leitura</a></li>
 <li><a href="ferramentas.html">Ferramentas da Sala</a></li>
 <li><a href="kit.html">Kit da Semana</a></li>
 <li><a href="quiz.html">Quiz do Professor</a></li>
