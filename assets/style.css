@@ -275,8 +275,8 @@ html[data-tema="escuro"] .ferramentas-chips a:hover{background:var(--amarelo);co
 .pc-amarelo{background:#FFF1C9}.pc-amarelo strong{color:#B8860B}
 .pc-verde{background:#D9F2E6}.pc-verde strong{color:var(--verde)}
 .pc-rosa{background:#FFE3E9}.pc-rosa strong{color:#C2436B}
-.pc-pack{background:var(--tinta);color:var(--creme)}
-.pc-pack strong{color:var(--amarelo)}
+.pc-app{background:var(--tinta);color:var(--creme)}
+.pc-app strong{color:var(--amarelo)}
 .painel-curiosidades{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:22px;
   border-top:3px dashed var(--tinta);padding-top:18px}
 .curiosidade-rotulo{font-family:'Archivo',Arial,sans-serif;font-weight:900;text-transform:uppercase;
@@ -295,7 +295,7 @@ html[data-tema="escuro"] .painel-vivo{background:#121A33}
 html[data-tema="escuro"] .painel-sub{color:#C6CFEC}
 html[data-tema="escuro"] .painel-momento{color:var(--tinta)}
 html[data-tema="escuro"] .painel-card{color:var(--tinta)}
-html[data-tema="escuro"] .pc-pack{color:var(--creme);background:#0A0F22}
+html[data-tema="escuro"] .pc-app{color:var(--creme);background:#0A0F22}
 html[data-tema="escuro"] .painel-curiosidades{border-top-color:#3A4566}
 .destaque-dia{background:var(--amarelo);border:var(--borda);border-radius:26px;box-shadow:9px 9px 0 var(--tinta);
   padding:30px;margin:34px 0 6px}
@@ -786,3 +786,130 @@ html[data-tema="escuro"] .quem-faq details p{color:#D8DEF2}
 html[data-tema="escuro"] .quem-foto{box-shadow:10px 10px 0 #000}
 html[data-tema="escuro"] .quem-foto figcaption{background:#1C2647;color:#FFF6E9;box-shadow:4px 4px 0 #000}
 html[data-tema="escuro"] .quem-hero h1 .marcado{color:#17203A}
+
+/* ================= vitrine do App Professor Cansado ================= */
+.icone-app{width:104px;height:104px;flex:none;border:var(--borda);border-radius:26px;
+  box-shadow:7px 7px 0 var(--tinta);background:var(--azul)}
+.vitrine-app{position:relative;margin:46px 0;background:var(--branco);border:3.5px solid var(--tinta);
+  border-radius:30px;box-shadow:11px 11px 0 var(--tinta);padding:clamp(24px,4vw,42px);overflow:hidden}
+.vitrine-app::before{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;
+  border-radius:50%;background:var(--amarelo);opacity:.55}
+.vitrine-app::after{content:"";position:absolute;left:-46px;bottom:-86px;width:190px;height:190px;
+  border-radius:50%;background:var(--rosa);opacity:.5}
+.vitrine-ficha{position:relative;z-index:1;display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.vitrine-dados{flex:1 1 340px;min-width:min(340px,100%)}
+.vitrine-eyebrow{font-family:'Archivo',Arial,sans-serif;font-weight:900;text-transform:uppercase;
+  letter-spacing:1.4px;font-size:12.5px;color:var(--vermelho);margin:2px 0 6px}
+.vitrine-dados h2{font-size:clamp(32px,5vw,52px);text-transform:uppercase;margin:0 0 8px}
+.vitrine-cat{font-weight:600;color:#3A4566;margin:0 0 18px;max-width:52ch}
+.vitrine-selos{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 20px}
+.selo{font-weight:800;font-size:13.5px;background:var(--creme);border:var(--borda);
+  border-radius:999px;padding:6px 14px;box-shadow:3px 3px 0 var(--tinta)}
+.selo-preco{background:var(--amarelo)}
+.selo-instala{background:var(--verde);color:#fff}
+.vitrine-acoes{display:flex;gap:12px;flex-wrap:wrap}
+.vitrine-nota{font-weight:600;color:#5A6484;font-size:14.5px;margin:16px 0 0;max-width:54ch}
+.vitrine-telas{position:relative;z-index:1;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:18px;margin-top:36px}
+.tela-mini{margin:0;background:var(--creme);border:var(--borda);border-radius:24px;
+  box-shadow:6px 6px 0 var(--tinta);overflow:hidden;transition:transform .14s,box-shadow .14s}
+.tela-mini:hover{transform:translate(-2px,-3px) rotate(-.4deg);box-shadow:9px 9px 0 var(--tinta)}
+.tela-mini-topo{height:96px;display:grid;place-items:center;border-bottom:var(--borda)}
+.tela-mini-topo span{font-size:42px;filter:drop-shadow(3px 3px 0 rgba(23,32,58,.35))}
+.tela-mini-corpo{padding:16px 16px 6px;display:grid;gap:8px}
+.tela-mini-corpo .linha{display:block;height:10px;border-radius:99px;background:#D9DEEF;width:82%}
+.tela-mini-corpo .linha.longa{width:100%;background:#B9C1DA}
+.tela-mini-corpo .linha.curta{width:56%}
+.tela-mini-chip{display:block;width:74px;height:22px;border-radius:99px;border:2px solid var(--tinta);margin-top:4px}
+.tela-mini figcaption{padding:12px 16px 18px}
+.tela-mini figcaption strong{display:block;font-family:'Archivo',Arial,sans-serif;font-weight:900;
+  text-transform:uppercase;font-size:17px}
+.tela-mini figcaption small{font-weight:600;color:#5A6484;line-height:1.45;display:block;margin-top:3px}
+
+/* celular desenhado em CSS */
+.fone{position:relative;flex:none;width:min(272px,82vw);margin:0 auto;background:var(--tinta);
+  border:3.5px solid var(--tinta);border-radius:42px;box-shadow:10px 10px 0 rgba(23,32,58,.35);
+  padding:11px;transform:rotate(1.6deg)}
+.fone-botao{position:absolute;right:-7px;width:4px;border-radius:4px;background:var(--tinta)}
+.fone-botao-1{top:104px;height:52px}.fone-botao-2{top:168px;height:34px}
+.fone-tela{background:var(--creme);border-radius:33px;overflow:hidden;padding:12px 14px 14px;
+  display:grid;gap:12px;color:var(--tinta);text-align:left}
+.fone-status{display:flex;justify-content:space-between;align-items:center;
+  font-family:'Archivo',Arial,sans-serif;font-weight:900;font-size:12px}
+.fone-camera{width:74px;height:19px;background:var(--tinta);border-radius:99px}
+.fone-sinais{letter-spacing:1px;font-size:10px}
+.fone-cab{display:flex;gap:10px;align-items:center}
+.fone-icone{width:44px;height:44px;border:2.5px solid var(--tinta);border-radius:13px;flex:none}
+.fone-cab strong{display:block;font-family:'Archivo',Arial,sans-serif;font-weight:900;
+  font-size:15.5px;line-height:1.12}
+.fone-cab small{font-weight:700;color:#5A6484;font-size:12px}
+.fone-chips{display:flex;gap:6px;flex-wrap:wrap}
+.fc{font-weight:800;font-size:11px;border:2px solid var(--tinta);border-radius:99px;padding:3px 9px}
+.fc-vermelho{background:var(--vermelho);color:#fff}.fc-amarelo{background:var(--amarelo)}
+.fc-verde{background:var(--verde);color:#fff}
+.fone-card{background:var(--branco);border:var(--borda);border-radius:20px;
+  box-shadow:5px 5px 0 var(--tinta);padding:14px}
+.fone-card-rotulo{margin:0 0 4px;font-family:'Archivo',Arial,sans-serif;font-weight:900;
+  text-transform:uppercase;font-size:11px;letter-spacing:1px;color:var(--vermelho)}
+.fone-card strong{display:block;font-family:'Archivo',Arial,sans-serif;font-weight:900;font-size:21px;line-height:1.1}
+.fone-card small{display:block;font-weight:600;color:#5A6484;font-size:12.5px;margin:4px 0 12px}
+.fone-cta{display:inline-block;background:var(--vermelho);color:#fff;font-family:'Archivo',Arial,sans-serif;
+  font-weight:900;font-size:13px;border:2.5px solid var(--tinta);border-radius:99px;
+  padding:8px 16px;box-shadow:3px 3px 0 var(--tinta)}
+.fone-medidor{background:var(--tinta);color:var(--creme);border:var(--borda);border-radius:20px;padding:13px 14px}
+.fone-medidor-topo{display:flex;justify-content:space-between;align-items:baseline;
+  font-family:'Archivo',Arial,sans-serif;font-weight:900;font-size:13px}
+.fone-medidor-topo strong{color:var(--amarelo);font-size:22px}
+.fone-barra{height:13px;border:2.5px solid var(--creme);border-radius:99px;overflow:hidden;margin:8px 0 7px;
+  background:linear-gradient(90deg,var(--verde) 0 42%,var(--amarelo) 42% 72%,var(--vermelho) 72% 100%)}
+.fone-barra i{display:block;height:100%;width:38%;margin-left:62%;background:var(--tinta);opacity:.82}
+.fone-medidor small{font-weight:600;font-size:12px;color:#D8DEF2}
+.fone-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--branco);
+  border:var(--borda);border-radius:18px;padding:8px 4px;text-align:center;font-size:17px}
+.fone-nav span{display:grid;gap:1px;color:#5A6484;font-weight:800}
+.fone-nav span small{font-size:9.5px}
+.fone-nav span.ativo{color:var(--azul)}
+
+/* caixa de venda com cara de app */
+.venda-grade{position:relative;z-index:1;display:flex;gap:34px;align-items:center;flex-wrap:wrap}
+.venda-texto{flex:1 1 420px;min-width:min(420px,100%)}
+.venda .fone{box-shadow:10px 10px 0 rgba(0,0,0,.4)}
+.venda-eyebrow{display:flex;align-items:center;gap:11px;font-family:'Archivo',Arial,sans-serif;
+  font-weight:900;text-transform:uppercase;letter-spacing:1.3px;font-size:13px;color:var(--amarelo);margin:0 0 14px}
+.venda-icone{width:42px;height:42px;border:2.5px solid var(--tinta);border-radius:12px;
+  box-shadow:3px 3px 0 rgba(0,0,0,.45);flex:none}
+.selo-instala-claro{display:inline-block;background:var(--verde);color:#fff;font-weight:900;
+  border:2.5px solid var(--tinta);border-radius:99px;padding:4px 13px;margin:0 8px 8px 0;
+  box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+.rodape-app{display:flex;gap:12px;align-items:center;max-width:34ch;font-weight:600}
+.rodape-icone{width:52px;height:52px;border:2.5px solid var(--creme);border-radius:15px;flex:none}
+.barra-icone{width:40px;height:40px;border:2.5px solid var(--creme);border-radius:12px;flex:none;align-self:center}
+.barra-compra .txt small{display:block;font-weight:700;font-size:11.5px;color:#B9C1DA}
+
+@media(max-width:760px){
+  .vitrine-app{padding:22px 18px;border-radius:24px;box-shadow:7px 7px 0 var(--tinta)}
+  .icone-app{width:84px;height:84px;border-radius:22px}
+  .vitrine-ficha{gap:18px}
+  .fone{transform:none}
+  .venda .fone{margin-top:6px}
+  .vitrine-telas{grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .tela-mini{transition:none}.tela-mini:hover{transform:none}
+}
+@media print{.vitrine-app{display:none!important}}
+html[data-tema="escuro"] .vitrine-app{background:#121A33;box-shadow:11px 11px 0 #000}
+html[data-tema="escuro"] .vitrine-cat,html[data-tema="escuro"] .vitrine-nota{color:#C6CFEC}
+html[data-tema="escuro"] .tela-mini{background:#1C2647;box-shadow:6px 6px 0 #000;color:#FFF6E9}
+html[data-tema="escuro"] .tela-mini figcaption small{color:#C6CFEC}
+html[data-tema="escuro"] .tela-mini-corpo .linha{background:#39436B}
+html[data-tema="escuro"] .tela-mini-corpo .linha.longa{background:#5A6484}
+html[data-tema="escuro"] .selo{color:var(--tinta)}
+html[data-tema="escuro"] .icone-app{box-shadow:7px 7px 0 #000}
+/* ajustes finos da vitrine */
+.venda .fone{width:min(248px,82vw)}
+.fone-medidor-topo strong{white-space:nowrap}
+.fone-medidor-topo span{max-width:62%}
+/* mockup é foto do app: tela sempre clara, mesmo no modo escuro do blog */
+.fone{--creme:#FFF6E9;--tinta:#17203A;--branco:#fff}
+.barra-compra a{align-self:center;white-space:nowrap}

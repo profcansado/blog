@@ -673,7 +673,7 @@ const checkLista = $("#check-lista");
 if(checkLista){
   const ITENS = [
     "Objetivos da semana definidos por turma",
-    "Planejamentos das aulas prontos (ou separados do Pack)",
+    "Planejamentos das aulas prontos (ou separados no app)",
     "Atividades para imprimir separadas",
     "Diário de classe atualizado",
     "Correções em dia (ou pilha sob controle)",
@@ -727,8 +727,8 @@ if(btnTempo){
       "consome uns <strong>" + domingos + " domingos</strong>.</p>" +
       "<p>Com planejamentos prontos para adaptar (em vez de criar do zero), boa parte dessas " +
       anoPlanejar.toLocaleString("pt-BR") + " horas volta para você. É exatamente para isso que existe o " +
-      "<strong>Pack Professor Cansado</strong>: 3.560 planejamentos BNCC por R$ 37.</p>" +
-      '<div class="linha"><a class="btn btn-amarelo" href="https://profcansado.github.io/">Quero o Pack — Kiwify</a>' +
+      "<strong>App Professor Cansado</strong>: app vivo com 3.560 planejamentos BNCC, dinâmicas e ferramentas por R$ 37.</p>" +
+      '<div class="linha"><a class="btn btn-amarelo" href="https://profcansado.github.io/">Quero o App — Kiwify</a>' +
       '<a class="btn" href="https://pay.hotmart.com/V108846732U?checkoutMode=10">Comprar na Hotmart</a></div>';
   });
 }
@@ -810,9 +810,9 @@ if(quizPergunta){
       '<a class="btn btn-verde" target="_blank" rel="noopener" href="https://wa.me/?text=' +
         encodeURIComponent(textoWhats) + '">Compartilhar no WhatsApp</a>' +
       '<button class="btn" type="button" id="quiz-refazer">Refazer o quiz</button></div>' +
-      "<p style='margin-top:16px'>E para o planejamento não roubar seu domingo: <strong>Pack Professor Cansado</strong>, " +
-      "3.560 planejamentos BNCC por R$ 37.</p>" +
-      '<div class="linha"><a class="btn btn-amarelo" href="https://profcansado.github.io/">Quero o Pack — Kiwify</a>' +
+      "<p style='margin-top:16px'>E para o planejamento não roubar seu domingo: <strong>App Professor Cansado</strong>, " +
+      "app vivo com 3.560 planejamentos BNCC, dinâmicas e ferramentas por R$ 37.</p>" +
+      '<div class="linha"><a class="btn btn-amarelo" href="https://profcansado.github.io/">Quero o App — Kiwify</a>' +
       '<a class="btn" href="https://pay.hotmart.com/V108846732U?checkoutMode=10">Comprar na Hotmart</a></div>';
     resultado.classList.remove("oculto");
     $("#quiz-refazer").addEventListener("click", () => {
@@ -1449,8 +1449,8 @@ if(quizPergunta){
       '<button class="chip" id="d-nao-funcionou" type="button">👎 Não funcionou</button>'+
       '<span id="d-avaliacao-info" style="font-weight:600"></span></div>'+
       '<div class="plano-cta"><p><strong>Quer dinâmicas e planejamentos prontos para o ano todo?</strong> '+
-      'O Pack Professor Cansado tem 3.560 planejamentos BNCC por R$ 37.</p>'+
-      '<div class="linha"><a class="btn btn-amarelo" href="https://profcansado.github.io/">Quero o Pack — Kiwify</a>'+
+      'O App Professor Cansado é a app vivo com 3.560 planejamentos BNCC, dinâmicas e atividades lúdicas por R$ 37.</p>'+
+      '<div class="linha"><a class="btn btn-amarelo" href="https://profcansado.github.io/">Quero o App — Kiwify</a>'+
       '<a class="btn" href="https://pay.hotmart.com/V108846732U?checkoutMode=10">Comprar na Hotmart</a></div></div>'+
       '</article>';
     const recs = recomendadas(esc);
