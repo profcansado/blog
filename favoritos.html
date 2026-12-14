@@ -10,14 +10,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="alternate" type="application/rss+xml" title="Professor Cansado" href="feed.xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1649C8">
+<script>try{if(localStorage.getItem("pc-tema")==="escuro")document.documentElement.dataset.tema="escuro"}catch(e){}</script>
 </head>
 <body>
 <header class="site"><div class="header-in">
 <a class="logo" href="index.html">Professor<br><span class="l2">Cansado</span>
 <small>Dinâmicas · BNCC · Escola pública</small></a>
-<nav class="menu" aria-label="Seções do blog"><a href="index.html" class="">Início</a><a href="dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="noticias-da-educacao.html" class="">Notícias da Educação</a><a href="dicas-de-aula.html" class="">Dicas de Aula</a><a href="escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a><a href="ferramentas.html" class="">Ferramentas da Sala</a><a href="favoritos.html" class="ativo fav">★ Favoritos</a></nav>
+<nav class="menu" aria-label="Seções do blog"><a href="index.html" class="">Início</a><a href="dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="noticias-da-educacao.html" class="">Notícias da Educação</a><a href="dicas-de-aula.html" class="">Dicas de Aula</a><a href="escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a><a href="dinamica.html" class="">✨ Gerador de Dinâmica</a><a href="gerador.html" class="">Gerador de Plano</a><a href="ferramentas.html" class="">Ferramentas da Sala</a><a href="quiz.html" class="">Quiz</a><a href="kit.html" class="">🧺 Kit da Semana</a><a href="favoritos.html" class="ativo fav">★ Favoritos</a></nav>
+<button class="btn-tema" id="alternar-tema" type="button" aria-label="Alternar modo escuro" title="Modo escuro">🌙</button>
 </div></header>
-<div class="marquee" aria-hidden="true"><div class="trilho"><span><b>1 conteúdo novo por dia</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span><span><b>1 conteúdo novo por dia</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span></div></div>
+<div class="marquee" aria-hidden="true"><div class="trilho"><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span></div></div>
 
 <main class="wrap">
 <section class="hero" style="padding:40px 0 6px">
@@ -44,10 +50,14 @@
 <footer class="site"><div class="wrap">
 <div class="cols">
 <div style="flex:1 1 300px"><h2>Professor Cansado</h2>
-<p>Dinâmicas, jogos, notícias da educação e dicas de aula para quem ensina na escola pública — sem perder o domingo. Um conteúdo novo por dia.</p>
+<p>Dinâmicas, jogos, notícias da educação e dicas de aula para quem ensina na escola pública — sem perder o domingo.</p>
 <p><a href="https://www.instagram.com/profcansado">Instagram @profcansado</a></p></div>
 <div><h2 style="font-size:18px">Seções</h2><ul><li><a href="dinamicas-e-jogos.html">Dinâmicas e Jogos</a></li><li><a href="planejamentos-e-bncc.html">Planejamentos e BNCC</a></li><li><a href="noticias-da-educacao.html">Notícias da Educação</a></li><li><a href="dicas-de-aula.html">Dicas de Aula</a></li><li><a href="escola-publica-e-cansaco.html">Escola Pública e Cansaço</a></li>
+<li><a href="dinamica.html">Gerador Inteligente de Dinâmica</a></li>
+<li><a href="gerador.html">Gerador de Plano de Aula</a></li>
 <li><a href="ferramentas.html">Ferramentas da Sala</a></li>
+<li><a href="kit.html">Kit da Semana</a></li>
+<li><a href="quiz.html">Quiz do Professor</a></li>
 <li><a href="favoritos.html">Meus favoritos</a></li></ul></div>
 <div><h2 style="font-size:18px">Pack Professor Cansado</h2>
 <ul><li><a href="https://profcansado.github.io/">Comprar na Kiwify — R$ 37</a></li>

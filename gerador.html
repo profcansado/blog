@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de Plano de Aula Rápido — Professor Cansado</title>
+<meta name="description" content="Monte a estrutura completa de um plano de aula em segundos: objetivo, abertura, desenvolvimento com tempos, atividade, avaliação e registro para o diário.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="Professor Cansado" href="feed.xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1649C8">
+<script>try{if(localStorage.getItem("pc-tema")==="escuro")document.documentElement.dataset.tema="escuro"}catch(e){}</script>
+</head>
+<body>
+<header class="site"><div class="header-in">
+<a class="logo" href="index.html">Professor<br><span class="l2">Cansado</span>
+<small>Dinâmicas · BNCC · Escola pública</small></a>
+<nav class="menu" aria-label="Seções do blog"><a href="index.html" class="">Início</a><a href="dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="noticias-da-educacao.html" class="">Notícias da Educação</a><a href="dicas-de-aula.html" class="">Dicas de Aula</a><a href="escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a><a href="dinamica.html" class="">✨ Gerador de Dinâmica</a><a href="gerador.html" class="ativo">Gerador de Plano</a><a href="ferramentas.html" class="">Ferramentas da Sala</a><a href="quiz.html" class="">Quiz</a><a href="kit.html" class="">🧺 Kit da Semana</a><a href="favoritos.html" class=" fav">★ Favoritos</a></nav>
+<button class="btn-tema" id="alternar-tema" type="button" aria-label="Alternar modo escuro" title="Modo escuro">🌙</button>
+</div></header>
+<div class="marquee" aria-hidden="true"><div class="trilho"><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span></div></div>
+
+<main class="wrap">
+<section class="hero" style="padding:40px 0 6px">
+<h1 style="max-width:none">Gerador de <span class="azul">plano de aula</span></h1>
+<p class="sub">Escolha etapa, disciplina, tema e tempo. O gerador monta a estrutura completa — objetivo, abertura, desenvolvimento em tempos, atividade, fechamento, avaliação e o texto do registro no diário. Você ajusta, copia e imprime.</p>
+</section>
+<div class="gerador-grade">
+<form class="ferr" id="gerador-form" aria-label="Dados do plano de aula">
+<h2>✏️ Sua aula</h2>
+<label class="campo">Etapa
+<select id="g-etapa">
+<option>Educação Infantil</option><option selected>Fundamental I</option>
+<option>Fundamental II</option><option>Ensino Médio</option></select></label>
+<label class="campo">Ano/série <input id="g-ano" type="text" placeholder="Ex.: 5º ano" value="5º ano"></label>
+<label class="campo">Disciplina
+<select id="g-disciplina">
+<option selected>Português</option><option>Matemática</option><option>Ciências</option>
+<option>História</option><option>Geografia</option><option>Arte</option>
+<option>Educação Física</option><option>Inglês</option><option>Ensino Religioso</option>
+<option>Projeto de Vida</option></select></label>
+<label class="campo">Tema da aula <input id="g-tema" type="text" placeholder="Ex.: frações equivalentes" value="frações equivalentes"></label>
+<label class="campo">Tempo de aula
+<select id="g-tempo"><option value="30">30 minutos</option>
+<option value="45" selected>45 minutos</option><option value="50">50 minutos</option>
+<option value="60">60 minutos</option><option value="90">90 minutos (aula dupla)</option></select></label>
+<label class="campo">Como é a turma?
+<select id="g-turma">
+<option value="agitada">Agitada, precisa se mexer</option>
+<option value="mista" selected>Mista, níveis bem diferentes</option>
+<option value="timida">Tímida, fala pouco</option>
+<option value="avancada">Avançada, termina tudo rápido</option></select></label>
+<label class="campo">Habilidade BNCC (opcional, confira no documento oficial)
+<input id="g-bncc" type="text" placeholder="Ex.: código da habilidade que você já usa"></label>
+<button class="btn btn-vermelho" type="submit" style="width:100%">Gerar meu plano</button>
+<p style="font-size:13.5px;margin-top:12px">O gerador não inventa código BNCC: o campo é seu, para colar a habilidade oficial que você já trabalha. As competências gerais são citadas sem código falso.</p>
+</form>
+<section class="ferr plano-resultado" aria-label="Plano gerado">
+<h2>📋 Seu plano</h2>
+<div id="plano-saida"><p>Preencha ao lado e toque em <strong>Gerar meu plano</strong>. A estrutura aparece aqui, editável.</p></div>
+<label class="campo">Texto do plano (editável)
+<textarea id="plano-texto" rows="16" placeholder="O plano gerado aparece aqui para você ajustar antes de copiar."></textarea></label>
+<div class="linha">
+<button class="btn btn-verde" id="plano-copiar" type="button">Copiar plano</button>
+<button class="btn btn-amarelo" id="plano-imprimir" type="button">🖨 Imprimir</button>
+</div>
+<div class="plano-cta">
+<p><strong>Quer isso pronto para o ano todo, sem gerar um por um?</strong> O Pack Professor Cansado tem 3.560 planejamentos BNCC completos por R$ 37.</p>
+<div class="linha">
+<a class="btn btn-amarelo" href="https://profcansado.github.io/">Quero o Pack — Kiwify</a>
+<a class="btn" href="https://pay.hotmart.com/V108846732U?checkoutMode=10">Comprar na Hotmart</a>
+</div></div>
+</section>
+</div>
+</main>
+
+<footer class="site"><div class="wrap">
+<div class="cols">
+<div style="flex:1 1 300px"><h2>Professor Cansado</h2>
+<p>Dinâmicas, jogos, notícias da educação e dicas de aula para quem ensina na escola pública — sem perder o domingo.</p>
+<p><a href="https://www.instagram.com/profcansado">Instagram @profcansado</a></p></div>
+<div><h2 style="font-size:18px">Seções</h2><ul><li><a href="dinamicas-e-jogos.html">Dinâmicas e Jogos</a></li><li><a href="planejamentos-e-bncc.html">Planejamentos e BNCC</a></li><li><a href="noticias-da-educacao.html">Notícias da Educação</a></li><li><a href="dicas-de-aula.html">Dicas de Aula</a></li><li><a href="escola-publica-e-cansaco.html">Escola Pública e Cansaço</a></li>
+<li><a href="dinamica.html">Gerador Inteligente de Dinâmica</a></li>
+<li><a href="gerador.html">Gerador de Plano de Aula</a></li>
+<li><a href="ferramentas.html">Ferramentas da Sala</a></li>
+<li><a href="kit.html">Kit da Semana</a></li>
+<li><a href="quiz.html">Quiz do Professor</a></li>
+<li><a href="favoritos.html">Meus favoritos</a></li></ul></div>
+<div><h2 style="font-size:18px">Pack Professor Cansado</h2>
+<ul><li><a href="https://profcansado.github.io/">Comprar na Kiwify — R$ 37</a></li>
+<li><a href="https://pay.hotmart.com/V108846732U?checkoutMode=10">Comprar na Hotmart — R$ 37</a></li></ul></div>
+</div>
+<div class="fim">Blog Professor Cansado · Feito para professores da escola pública brasileira.</div>
+</div></footer>
+<div class="barra-compra"><span class="txt">Pack: 3.560 planejamentos BNCC · R$ 37</span>
+<a class="k" href="https://profcansado.github.io/">Kiwify</a><a class="h" href="https://pay.hotmart.com/V108846732U?checkoutMode=10">Hotmart</a></div>
+<script src="assets/app.js" defer></script>
+</body></html>

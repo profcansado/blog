@@ -4,27 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ferramentas da Sala — Professor Cansado</title>
-<meta name="description" content="Cronômetro visual, sorteador de nomes, dado virtual e semáforo da turma — ferramentas gratuitas para usar na sala de aula, direto do celular.">
+<meta name="description" content="Medidor de decibéis da turma, cronômetro visual, sorteador de nomes, dado virtual e semáforo — ferramentas gratuitas para usar na sala de aula, direto do celular.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="alternate" type="application/rss+xml" title="Professor Cansado" href="feed.xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1649C8">
+<script>try{if(localStorage.getItem("pc-tema")==="escuro")document.documentElement.dataset.tema="escuro"}catch(e){}</script>
 </head>
 <body>
 <header class="site"><div class="header-in">
 <a class="logo" href="index.html">Professor<br><span class="l2">Cansado</span>
 <small>Dinâmicas · BNCC · Escola pública</small></a>
-<nav class="menu" aria-label="Seções do blog"><a href="index.html" class="">Início</a><a href="dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="noticias-da-educacao.html" class="">Notícias da Educação</a><a href="dicas-de-aula.html" class="">Dicas de Aula</a><a href="escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a><a href="ferramentas.html" class="ativo">Ferramentas da Sala</a><a href="favoritos.html" class=" fav">★ Favoritos</a></nav>
+<nav class="menu" aria-label="Seções do blog"><a href="index.html" class="">Início</a><a href="dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="noticias-da-educacao.html" class="">Notícias da Educação</a><a href="dicas-de-aula.html" class="">Dicas de Aula</a><a href="escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a><a href="dinamica.html" class="">✨ Gerador de Dinâmica</a><a href="gerador.html" class="">Gerador de Plano</a><a href="ferramentas.html" class="ativo">Ferramentas da Sala</a><a href="quiz.html" class="">Quiz</a><a href="kit.html" class="">🧺 Kit da Semana</a><a href="favoritos.html" class=" fav">★ Favoritos</a></nav>
+<button class="btn-tema" id="alternar-tema" type="button" aria-label="Alternar modo escuro" title="Modo escuro">🌙</button>
 </div></header>
-<div class="marquee" aria-hidden="true"><div class="trilho"><span><b>1 conteúdo novo por dia</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span><span><b>1 conteúdo novo por dia</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span></div></div>
+<div class="marquee" aria-hidden="true"><div class="trilho"><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span></div></div>
 
 <main class="wrap">
 <section class="hero" style="padding:40px 0 6px">
 <h1 style="max-width:none">Ferramentas <span class="azul">da Sala</span></h1>
-<p class="sub">Para projetar no quadro ou usar no celular: cronômetro visual, sorteador de nomes sem repetir, dado virtual e semáforo da turma. Grátis, sem cadastro.</p>
+<p class="sub">Para projetar no quadro ou usar no celular: medidor de decibéis com semáforo automático, cronômetro visual, sorteador de nomes sem repetir, dado virtual, formador de grupos, calculadora de média e mais. Grátis, sem cadastro.</p>
 </section>
 <div class="ferr-grade">
+<section class="ferr larga medidor" id="medidor-decibeis" aria-label="Medidor de decibéis da turma">
+<h2>🔊 Medidor de barulho da turma</h2>
+<p>Ative o microfone e projete: a turma vê o barulho em decibéis, com semáforo automático. <strong>Privacidade:</strong> o som é medido neste aparelho, nada é gravado nem enviado para lugar nenhum. É uma medição <strong>aproximada</strong> para uso em sala — não é instrumento calibrado; ajuste a calibração comparando com um app de decibelímetro, se quiser.</p>
+<div class="db-palco" id="db-palco">
+<div class="db-numero"><span id="db-valor">—</span><small>dB</small></div>
+<div class="db-barra" role="meter" aria-label="Nível de barulho em decibéis" aria-valuemin="30" aria-valuemax="100" id="db-medidor"><i id="db-barra-preenche"></i></div>
+<div class="db-escala"><span>30</span><span>50</span><span>70</span><span>90+</span></div>
+<div class="db-stats">
+<span>Pico: <strong id="db-pico">—</strong> dB</span>
+<span>Média (10s): <strong id="db-media">—</strong> dB</span>
+<span id="db-estado" class="db-estado">Microfone desligado</span>
+</div>
+<canvas id="db-historico" width="720" height="120" aria-label="Histórico de barulho dos últimos 30 segundos"></canvas>
+<div class="semaforo db-semaforo" aria-hidden="true">
+<span class="luz verm" id="db-luz-vermelho"></span>
+<span class="luz ama" id="db-luz-amarelo"></span>
+<span class="luz verd" id="db-luz-verde"></span>
+</div>
+</div>
+<div class="linha" style="margin-top:16px">
+<button class="btn btn-vermelho" id="db-iniciar" type="button">🎤 Ativar microfone</button>
+<button class="btn" id="db-parar" type="button" disabled>Parar</button>
+<button class="btn btn-azul" id="db-tela-cheia" type="button">⛶ Projetar em tela cheia</button>
+<button class="btn" id="db-zerar-pico" type="button">Zerar pico</button>
+</div>
+<p id="db-erro" class="db-erro" role="alert"></p>
+<div class="db-config">
+<label class="campo">Calibração (ajuste fino)
+<input type="range" id="db-calibracao" min="70" max="110" step="1" value="90">
+<span id="db-calibracao-valor">90</span></label>
+<label class="campo">Amarelo a partir de (dB)
+<input type="number" id="db-limite-amarelo" min="35" max="90" value="55"></label>
+<label class="campo">Vermelho a partir de (dB)
+<input type="number" id="db-limite-vermelho" min="40" max="100" value="70"></label>
+</div>
+<p style="font-size:14px">Faixas padrão: até 55 dB tranquilo 🟢 · 55–70 atenção 🟡 · acima de 70 barulho 🔴. Ajuste para a sua sala: os limites e a calibração ficam salvos neste aparelho.</p>
+</section>
+
 <section class="ferr" aria-label="Cronômetro visual">
 <h2>⏱ Cronômetro da atividade</h2>
 <p>Marque o tempo da dinâmica e projete. A barra encolhe e fica vermelha no fim — a turma se organiza sozinha.</p>
@@ -72,6 +116,61 @@
 </div>
 <p style="margin-top:12px"><strong>Vermelho</strong> silêncio e atenção · <strong>Amarelo</strong> voz baixinha · <strong>Verde</strong> pode conversar.</p>
 </section>
+<section class="ferr larga" aria-label="Formador de grupos">
+<h2>👥 Formador de grupos</h2>
+<p>Cole os nomes da turma, escolha quantos grupos (ou o tamanho de cada um) e embaralhe equilibrado — os grupos saem com tamanhos iguais ou diferindo de um.</p>
+<textarea id="grupos-nomes" rows="5" placeholder="Um nome por linha…"></textarea>
+<div class="linha" style="margin-top:12px">
+<label style="font-weight:700">Nº de grupos <input type="number" id="grupos-qtd" value="4" min="2" max="20"></label>
+<label style="font-weight:700">ou tamanho do grupo <input type="number" id="grupos-tamanho" value="" min="2" max="20" placeholder="—"></label>
+<button class="btn btn-vermelho" id="formar-grupos" type="button">Formar grupos</button>
+<button class="btn" id="grupos-copiar" type="button">Copiar resultado</button>
+</div>
+<div id="grupos-saida" class="grupos-saida" aria-live="polite"></div>
+</section>
+
+<section class="ferr" aria-label="Calculadora de média">
+<h2>🧮 Calculadora de média</h2>
+<p>Notas com pesos diferentes e a pergunta que todo aluno faz: "quanto falta para passar?"</p>
+<div id="media-linhas"></div>
+<div class="linha">
+<button class="btn" id="media-add" type="button">+ Adicionar nota</button>
+<label style="font-weight:700">Média para passar <input type="number" id="media-meta" value="6" min="0" max="10" step="0.5"></label>
+</div>
+<div class="sorteado" id="media-resultado" style="font-size:26px" aria-live="polite"></div>
+<p id="media-falta" style="font-weight:600"></p>
+</section>
+
+<section class="ferr" aria-label="Roleta de temas e perguntas">
+<h2>🎡 Roleta de temas</h2>
+<p>Tema de redação ou pergunta disparadora para abrir a aula, sorteado na hora.</p>
+<div class="sorteado" id="roleta-saida" style="font-size:24px;min-height:72px" aria-live="polite">Gire a roleta</div>
+<div class="linha">
+<button class="btn btn-azul" id="roleta-redacao" type="button">Tema de redação</button>
+<button class="btn btn-verde" id="roleta-pergunta" type="button">Pergunta disparadora</button>
+</div>
+</section>
+
+<section class="ferr" aria-label="Checklist de planejamento semanal">
+<h2>✅ Checklist da semana</h2>
+<p>O básico do planejamento, marcado e salvo neste aparelho. Barra cheia = domingo livre.</p>
+<div class="quiz-progresso"><i id="check-barra"></i></div>
+<p class="contagem" id="check-resumo"></p>
+<div id="check-lista"></div>
+<button class="btn" id="check-zerar" type="button">Começar nova semana</button>
+</section>
+
+<section class="ferr larga" aria-label="Calculadora de tempo do professor">
+<h2>⏳ Quanto tempo o planejamento rouba?</h2>
+<p>Conte suas horas semanais planejando e corrigindo. A conta do ano costuma assustar — e é estimativa sua, sem promessa milagrosa.</p>
+<div class="linha">
+<label style="font-weight:700">Horas/semana planejando <input type="number" id="tempo-planejar" value="5" min="0" max="40"></label>
+<label style="font-weight:700">Horas/semana corrigindo <input type="number" id="tempo-corrigir" value="4" min="0" max="40"></label>
+<label style="font-weight:700">Semanas letivas/ano <input type="number" id="tempo-semanas" value="40" min="1" max="52"></label>
+<button class="btn btn-vermelho" id="tempo-calcular" type="button">Calcular</button>
+</div>
+<div id="tempo-saida" aria-live="polite"></div>
+</section>
 </div>
 
 <section class="venda" aria-label="Pack Professor Cansado">
@@ -94,10 +193,14 @@
 <footer class="site"><div class="wrap">
 <div class="cols">
 <div style="flex:1 1 300px"><h2>Professor Cansado</h2>
-<p>Dinâmicas, jogos, notícias da educação e dicas de aula para quem ensina na escola pública — sem perder o domingo. Um conteúdo novo por dia.</p>
+<p>Dinâmicas, jogos, notícias da educação e dicas de aula para quem ensina na escola pública — sem perder o domingo.</p>
 <p><a href="https://www.instagram.com/profcansado">Instagram @profcansado</a></p></div>
 <div><h2 style="font-size:18px">Seções</h2><ul><li><a href="dinamicas-e-jogos.html">Dinâmicas e Jogos</a></li><li><a href="planejamentos-e-bncc.html">Planejamentos e BNCC</a></li><li><a href="noticias-da-educacao.html">Notícias da Educação</a></li><li><a href="dicas-de-aula.html">Dicas de Aula</a></li><li><a href="escola-publica-e-cansaco.html">Escola Pública e Cansaço</a></li>
+<li><a href="dinamica.html">Gerador Inteligente de Dinâmica</a></li>
+<li><a href="gerador.html">Gerador de Plano de Aula</a></li>
 <li><a href="ferramentas.html">Ferramentas da Sala</a></li>
+<li><a href="kit.html">Kit da Semana</a></li>
+<li><a href="quiz.html">Quiz do Professor</a></li>
 <li><a href="favoritos.html">Meus favoritos</a></li></ul></div>
 <div><h2 style="font-size:18px">Pack Professor Cansado</h2>
 <ul><li><a href="https://profcansado.github.io/">Comprar na Kiwify — R$ 37</a></li>
