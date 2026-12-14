@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferramentas da Sala — Professor Cansado</title>
+<meta name="description" content="Cronômetro visual, sorteador de nomes, dado virtual e semáforo da turma — ferramentas gratuitas para usar na sala de aula, direto do celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="Professor Cansado" href="feed.xml">
+</head>
+<body>
+<header class="site"><div class="header-in">
+<a class="logo" href="index.html">Professor<br><span class="l2">Cansado</span>
+<small>Dinâmicas · BNCC · Escola pública</small></a>
+<nav class="menu" aria-label="Seções do blog"><a href="index.html" class="">Início</a><a href="dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="noticias-da-educacao.html" class="">Notícias da Educação</a><a href="dicas-de-aula.html" class="">Dicas de Aula</a><a href="escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a><a href="ferramentas.html" class="ativo">Ferramentas da Sala</a><a href="favoritos.html" class=" fav">★ Favoritos</a></nav>
+</div></header>
+<div class="marquee" aria-hidden="true"><div class="trilho"><span><b>1 conteúdo novo por dia</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span><span><b>1 conteúdo novo por dia</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span></div></div>
+
+<main class="wrap">
+<section class="hero" style="padding:40px 0 6px">
+<h1 style="max-width:none">Ferramentas <span class="azul">da Sala</span></h1>
+<p class="sub">Para projetar no quadro ou usar no celular: cronômetro visual, sorteador de nomes sem repetir, dado virtual e semáforo da turma. Grátis, sem cadastro.</p>
+</section>
+<div class="ferr-grade">
+<section class="ferr" aria-label="Cronômetro visual">
+<h2>⏱ Cronômetro da atividade</h2>
+<p>Marque o tempo da dinâmica e projete. A barra encolhe e fica vermelha no fim — a turma se organiza sozinha.</p>
+<div class="timer-num" id="timer-num">05:00</div>
+<div class="timer-barra"><i id="timer-barra"></i></div>
+<div class="linha">
+<label style="font-weight:700">Minutos <input type="number" id="timer-min" value="5" min="1" max="120"></label>
+<button class="btn btn-verde" id="timer-iniciar" type="button">Iniciar</button>
+<button class="btn" id="timer-zerar" type="button">Zerar</button>
+</div>
+<div class="linha" style="margin-top:12px">
+<button class="chip" data-min="2" type="button">2 min</button>
+<button class="chip" data-min="5" type="button">5 min</button>
+<button class="chip" data-min="10" type="button">10 min</button>
+<button class="chip" data-min="15" type="button">15 min</button>
+<button class="chip" data-min="25" type="button">25 min</button>
+</div></section>
+
+<section class="ferr" aria-label="Sorteador de nomes">
+<h2>🎯 Sorteador de nomes</h2>
+<p>Cole a lista da turma (um nome por linha). Sorteia <strong>sem repetir</strong> até acabar a fila — ninguém escapa, ninguém repete.</p>
+<textarea id="nomes-lista" rows="6" placeholder="Ana&#10;Bruno&#10;Carla&#10;Diego…"></textarea>
+<div class="sorteado" id="nome-sorteado" aria-live="polite">Quem vai ser?</div>
+<div class="linha">
+<button class="btn btn-vermelho" id="sortear-nome" type="button">Sortear nome</button>
+<button class="btn" id="nomes-embaralhar" type="button">Embaralhar lista</button>
+</div>
+<p id="nomes-info" style="margin-top:12px;font-weight:600"></p>
+</section>
+
+<section class="ferr" aria-label="Dado virtual">
+<h2>🎲 Dado virtual</h2>
+<p>Para jogos de tabuleiro, trilha das palavras, corrida dos cálculos. Toque no dado para rolar.</p>
+<div class="dado" id="dado" role="button" tabindex="0" aria-label="Dado virtual, toque para rolar">6</div>
+<div class="linha" style="justify-content:center"><button class="btn btn-azul" id="rolar-dado" type="button">Rolar o dado</button></div>
+</section>
+
+<section class="ferr" aria-label="Semáforo da turma">
+<h2>🚦 Semáforo da turma</h2>
+<p>Combine com a turma e toque na cor: abre em tela cheia para todo mundo ver. Toque na tela para sair.</p>
+<div class="semaforo">
+<button class="luz verm" data-cor="vermelho" aria-label="Vermelho: silêncio e atenção"></button>
+<button class="luz ama" data-cor="amarelo" aria-label="Amarelo: voz baixinha"></button>
+<button class="luz verd" data-cor="verde" aria-label="Verde: pode conversar"></button>
+</div>
+<p style="margin-top:12px"><strong>Vermelho</strong> silêncio e atenção · <strong>Amarelo</strong> voz baixinha · <strong>Verde</strong> pode conversar.</p>
+</section>
+</div>
+
+<section class="venda" aria-label="Pack Professor Cansado">
+<h2>Cansado de planejar do zero <span class="am">toda noite?</span></h2>
+<p>O <strong>Pack Professor Cansado</strong> traz <strong>3.560 planejamentos BNCC prontos</strong> do Ensino Fundamental e Médio, com atividade para imprimir, texto pronto para o diário de classe e IA gratuita para adaptar à sua turma.</p>
+<ul><li>142 volumes, todas as matérias e anos</li>
+<li>É só abrir, escolher a aula e aplicar</li>
+<li>Acesso imediato após a compra</li></ul>
+<p class="preco">R$ 37 <span style="font-size:16px;color:#fff;font-weight:700">pagamento único</span></p>
+<div class="acoes">
+<a class="btn btn-amarelo" href="https://profcansado.github.io/">Quero o Pack — Kiwify</a>
+<a class="btn" href="https://pay.hotmart.com/V108846732U?checkoutMode=10">Comprar na Hotmart</a>
+</div>
+<p class="nota">Você escolhe a plataforma: Kiwify ou Hotmart, o Pack é o mesmo. Siga também o <a href="https://www.instagram.com/profcansado" style="color:#FFC400;font-weight:800">@profcansado</a> no Instagram.</p>
+</section>
+</main>
+<div class="semaforo-full" id="semaforo-full" role="button" aria-label="Fechar semáforo em tela cheia">
+<div class="msg" id="semaforo-msg"></div></div>
+
+<footer class="site"><div class="wrap">
+<div class="cols">
+<div style="flex:1 1 300px"><h2>Professor Cansado</h2>
+<p>Dinâmicas, jogos, notícias da educação e dicas de aula para quem ensina na escola pública — sem perder o domingo. Um conteúdo novo por dia.</p>
+<p><a href="https://www.instagram.com/profcansado">Instagram @profcansado</a></p></div>
+<div><h2 style="font-size:18px">Seções</h2><ul><li><a href="dinamicas-e-jogos.html">Dinâmicas e Jogos</a></li><li><a href="planejamentos-e-bncc.html">Planejamentos e BNCC</a></li><li><a href="noticias-da-educacao.html">Notícias da Educação</a></li><li><a href="dicas-de-aula.html">Dicas de Aula</a></li><li><a href="escola-publica-e-cansaco.html">Escola Pública e Cansaço</a></li>
+<li><a href="ferramentas.html">Ferramentas da Sala</a></li>
+<li><a href="favoritos.html">Meus favoritos</a></li></ul></div>
+<div><h2 style="font-size:18px">Pack Professor Cansado</h2>
+<ul><li><a href="https://profcansado.github.io/">Comprar na Kiwify — R$ 37</a></li>
+<li><a href="https://pay.hotmart.com/V108846732U?checkoutMode=10">Comprar na Hotmart — R$ 37</a></li></ul></div>
+</div>
+<div class="fim">Blog Professor Cansado · Feito para professores da escola pública brasileira.</div>
+</div></footer>
+<div class="barra-compra"><span class="txt">Pack: 3.560 planejamentos BNCC · R$ 37</span>
+<a class="k" href="https://profcansado.github.io/">Kiwify</a><a class="h" href="https://pay.hotmart.com/V108846732U?checkoutMode=10">Hotmart</a></div>
+<script src="assets/app.js" defer></script>
+</body></html>

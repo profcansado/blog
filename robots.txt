@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://profcansado.github.io/blog/sitemap.xml
