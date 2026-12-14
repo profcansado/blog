@@ -14,7 +14,10 @@ a{color:var(--azul)}
 .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
 
 /* header */
-header.site{position:sticky;top:0;z-index:50;background:var(--creme);border-bottom:4px solid var(--tinta)}
+header.site{position:sticky;top:0;z-index:50;background:var(--creme);border-bottom:4px solid var(--tinta);
+  transition:transform .32s ease;will-change:transform}
+header.site.escondido{transform:translateY(calc(-100% - 6px))}
+@media(prefers-reduced-motion:reduce){header.site{transition:none}}
 .header-in{display:flex;align-items:center;gap:18px;padding:12px 20px;max-width:1160px;margin:0 auto;flex-wrap:wrap}
 .logo{text-decoration:none;color:var(--tinta);font-family:'Archivo',Arial,sans-serif;font-weight:900;text-transform:uppercase;
   font-size:clamp(19px,3.4vw,27px);line-height:.95;letter-spacing:-.5px}
@@ -26,6 +29,43 @@ nav.menu a{text-decoration:none;color:var(--tinta);font-weight:700;font-size:14.
 nav.menu a:hover{background:var(--amarelo);transform:translate(-1px,-1px)}
 nav.menu a.ativo{background:var(--azul);color:#fff}
 nav.menu a.fav{background:var(--rosa)}
+
+/* menu mobile: hambúrguer + painel agrupado (desktop mantém as pills) */
+.btn-menu{display:none;background:var(--amarelo);border:var(--borda);border-radius:999px;
+  width:46px;height:46px;cursor:pointer;box-shadow:3px 3px 0 var(--tinta);flex:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
+.btn-menu span{display:block;width:20px;height:3px;border-radius:2px;background:var(--tinta);
+  transition:transform .2s ease,opacity .2s ease}
+.btn-menu[aria-expanded="true"] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.btn-menu[aria-expanded="true"] span:nth-child(2){opacity:0}
+.btn-menu[aria-expanded="true"] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+@media(prefers-reduced-motion:reduce){.btn-menu span{transition:none}}
+.menu-fundo{position:fixed;inset:0;z-index:48;background:rgba(23,32,58,.45)}
+.menu-fundo[hidden],.menu-painel[hidden]{display:none!important}
+.menu-painel{position:absolute;top:100%;left:0;right:0;z-index:49;background:var(--creme);
+  border-bottom:4px solid var(--tinta);box-shadow:0 14px 0 rgba(23,32,58,.18);
+  padding:16px 16px 20px;max-height:calc(100dvh - 76px);overflow-y:auto}
+.menu-grupo+.menu-grupo{margin-top:18px}
+.menu-grupo h2{font-size:13px;text-transform:uppercase;letter-spacing:1.6px;margin:0 0 10px;color:#5A6484}
+.menu-links{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.menu-links a{text-decoration:none;color:var(--tinta);font-weight:700;font-size:15px;line-height:1.25;
+  background:var(--branco);border:var(--borda);border-radius:16px;padding:12px 14px;
+  box-shadow:3px 3px 0 var(--tinta);display:flex;align-items:center;min-height:48px}
+.menu-links a:active{background:var(--amarelo);transform:translate(1px,1px)}
+.menu-links a.ativo{background:var(--azul);color:#fff}
+.menu-links a.fav{background:var(--rosa)}
+@media(min-width:861px){
+  nav.menu{justify-content:flex-end;gap:7px;max-width:860px}
+  nav.menu a{font-size:13.5px;padding:5px 12px}
+}
+@media(max-width:860px){
+  .header-in{flex-wrap:nowrap;gap:10px;padding:9px 14px}
+  .logo{font-size:18px;margin-right:auto}
+  .logo small{display:none}
+  nav.menu{display:none}
+  .btn-menu{display:flex}
+  .btn-tema{margin-left:0}
+}
 
 /* marquee */
 .marquee{background:var(--tinta);color:var(--creme);overflow:hidden;white-space:nowrap;
@@ -90,8 +130,6 @@ nav.menu a.fav{background:var(--rosa)}
 .oculto{display:none!important}
 #sorteio-resultado:empty{display:none}
 @media(max-width:760px){
-  nav.menu{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-left:0;padding:2px 2px 8px;scrollbar-width:none}
-  nav.menu a{flex:none}
   .hero .formas{opacity:.25}
   .hero{padding:34px 0 30px}
 }
@@ -136,7 +174,7 @@ nav.menu a.fav{background:var(--rosa)}
     border-radius:999px;padding:10px 16px;border:2px solid var(--tinta)}
   .barra-compra .k{background:var(--amarelo);color:var(--tinta)}
   .barra-compra .h{background:#fff;color:var(--vermelho)}
-  body{padding-bottom:84px}
+  body{padding-bottom:calc(138px + env(safe-area-inset-bottom,0px))}
   .venda{padding:24px}
 }
 
@@ -179,7 +217,7 @@ footer.site .fim{border-top:2px solid #39436B;margin-top:28px;padding-top:16px;f
 
 /* impressao: ficha da dinamica */
 @media print{
-  header.site,.marquee,.barra-compra,.acoes-artigo,.venda,footer.site,.progresso,.relacionados,.hero{display:none!important}
+  header.site,.marquee,.barra-compra,.acoes-artigo,.venda,footer.site,.progresso,.relacionados,.hero,.menu-fundo{display:none!important}
   body{background:#fff;padding:0}
   .artigo{max-width:none;padding:0}
   .card,.ficha span{box-shadow:none}
@@ -407,6 +445,12 @@ html[data-tema="escuro"] .logo small{color:#B9C1DA}
 html[data-tema="escuro"] nav.menu a{background:#1C2647;color:#FFF6E9;box-shadow:3px 3px 0 #000}
 html[data-tema="escuro"] nav.menu a:hover{background:var(--amarelo);color:#17203A}
 html[data-tema="escuro"] nav.menu a.ativo{background:var(--azul);color:#fff}
+html[data-tema="escuro"] .menu-painel{background:#121A33;box-shadow:0 14px 0 rgba(0,0,0,.4)}
+html[data-tema="escuro"] .menu-grupo h2{color:#B9C1DA}
+html[data-tema="escuro"] .menu-links a{background:#1C2647;color:#FFF6E9;box-shadow:3px 3px 0 #000}
+html[data-tema="escuro"] .menu-links a.ativo{background:var(--azul);color:#fff}
+html[data-tema="escuro"] .menu-links a.fav{background:var(--rosa);color:#17203A}
+html[data-tema="escuro"] .btn-menu{box-shadow:3px 3px 0 #000}
 html[data-tema="escuro"] .marquee{background:#0A0F22}
 html[data-tema="escuro"] .card,html[data-tema="escuro"] .ferr,html[data-tema="escuro"] .contador,
 html[data-tema="escuro"] .quiz-teaser,html[data-tema="escuro"] .toc,html[data-tema="escuro"] .kit-dia,
@@ -688,9 +732,11 @@ nav.menu{flex:1;justify-content:flex-end;gap:6px}
 nav.menu a{font-size:13px;padding:5px 11px;box-shadow:2.5px 2.5px 0 var(--tinta)}
 .btn-tema{width:40px;height:40px;font-size:17px}
 @media(max-width:760px){
-  .header-in{flex-wrap:wrap}
-  nav.menu{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:wrap;min-width:0;margin-left:0}
-  .btn-tema{margin-left:auto}
+  /* cabeçalho compacto numa linha só (2026-12-14): sem voltar ao menu
+     em várias linhas — a navegação vive no painel do hambúrguer */
+  .header-in{flex-wrap:nowrap;gap:10px;padding:9px 14px}
+  nav.menu{display:none}
+  .btn-tema{margin-left:0}
 }
 
 /* página Quem sou eu (destino do link da bio) */

@@ -4,6 +4,105 @@
 const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
 const norm=s=>(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 
+/* ---------- cabeçalho: menu mobile + esconde ao rolar ---------- */
+(function(){
+  /* Fallback p/ páginas antigas no ar (HTML sem a estrutura nova):
+     monta hambúrguer + painel agrupado + fundo a partir do nav.menu,
+     para bastar trocar style.css/app.js/sw.js sem republicar os HTMLs.
+     Clona os links (href relativo, classe ativo/fav e aria-current
+     preservados) e só cria o que faltar — página nova não duplica. */
+  if(!$("#topo-site")||!$("#abrir-menu")||!$("#painel-menu")||!$("#menu-fundo")){
+    const header=$("header.site");
+    if(header){
+      if(!header.id)header.id="topo-site";
+      const dentro=$(".header-in",header)||header;
+      if(!$("#abrir-menu")){
+        const btnMenu=document.createElement("button");
+        btnMenu.className="btn-menu"; btnMenu.id="abrir-menu"; btnMenu.type="button";
+        btnMenu.setAttribute("aria-expanded","false");
+        btnMenu.setAttribute("aria-controls","painel-menu");
+        btnMenu.setAttribute("aria-label","Abrir menu");
+        btnMenu.innerHTML="<span></span><span></span><span></span>";
+        const btnTema=$("#alternar-tema",dentro);
+        if(btnTema)dentro.insertBefore(btnMenu,btnTema); else dentro.appendChild(btnMenu);
+      }
+      if(!$("#painel-menu")){
+        const SECOES=["index.html","dinamicas-e-jogos.html","planejamentos-e-bncc.html",
+          "noticias-da-educacao.html","dicas-de-aula.html","escola-publica-e-cansaco.html"];
+        const grupos=[["Seções do blog",[]],["Ferramentas e acervo",[]]];
+        $$("nav.menu a",header).forEach(a=>{
+          const arquivo=(a.getAttribute("href")||"").split(/[?#]/)[0].split("/").pop();
+          grupos[SECOES.includes(arquivo)?0:1][1].push(a.cloneNode(true));
+        });
+        const painelNovo=document.createElement("nav");
+        painelNovo.className="menu-painel"; painelNovo.id="painel-menu";
+        painelNovo.setAttribute("aria-label","Menu principal"); painelNovo.hidden=true;
+        grupos.forEach(([titulo,links])=>{
+          const grupo=document.createElement("div"); grupo.className="menu-grupo";
+          const h2=document.createElement("h2"); h2.textContent=titulo;
+          const caixa=document.createElement("div"); caixa.className="menu-links";
+          links.forEach(a=>caixa.appendChild(a));
+          grupo.append(h2,caixa); painelNovo.appendChild(grupo);
+        });
+        header.appendChild(painelNovo);
+      }
+      if(!$("#menu-fundo")){
+        const fundoNovo=document.createElement("div");
+        fundoNovo.className="menu-fundo"; fundoNovo.id="menu-fundo"; fundoNovo.hidden=true;
+        header.after(fundoNovo);
+      }
+    }
+  }
+  const topo=$("#topo-site"), btn=$("#abrir-menu"),
+        painel=$("#painel-menu"), fundo=$("#menu-fundo");
+  if(!topo||!btn||!painel||!fundo)return;
+  let aberto=false;
+  function fecha(devolveFoco){
+    if(!aberto)return;
+    aberto=false;
+    painel.hidden=true; fundo.hidden=true;
+    btn.setAttribute("aria-expanded","false");
+    btn.setAttribute("aria-label","Abrir menu");
+    if(devolveFoco)btn.focus();
+  }
+  function abre(){
+    aberto=true;
+    painel.hidden=false; fundo.hidden=false;
+    btn.setAttribute("aria-expanded","true");
+    btn.setAttribute("aria-label","Fechar menu");
+    topo.classList.remove("escondido");
+    const primeiro=$("a",painel);
+    if(primeiro)primeiro.focus({preventScroll:true});
+  }
+  btn.addEventListener("click",()=>aberto?fecha(true):abre());
+  fundo.addEventListener("click",()=>fecha(true));
+  $$("a",painel).forEach(a=>a.addEventListener("click",()=>fecha(false)));
+  addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&aberto)fecha(true);
+  });
+  /* fecha se a tela crescer para desktop com o painel aberto */
+  const mq=matchMedia("(max-width:860px)");
+  const aoMudar=()=>{if(!mq.matches)fecha(false);};
+  if(mq.addEventListener)mq.addEventListener("change",aoMudar);
+
+  /* smart header: some rolando para baixo, volta rolando para cima;
+     no topo (e com o menu aberto) fica sempre visível */
+  let ultimoY=scrollY, acumulado=0, ticking=false;
+  function aoRolar(){
+    ticking=false;
+    const y=Math.max(0,scrollY), dy=y-ultimoY;
+    ultimoY=y;
+    if(aberto||y<90){topo.classList.remove("escondido");acumulado=0;return;}
+    if(Math.sign(dy)!==Math.sign(acumulado))acumulado=0;
+    acumulado+=dy;
+    if(acumulado>14){topo.classList.add("escondido");acumulado=0;}
+    else if(acumulado<-8){topo.classList.remove("escondido");acumulado=0;}
+  }
+  addEventListener("scroll",()=>{
+    if(!ticking){ticking=true;requestAnimationFrame(aoRolar);}
+  },{passive:true});
+})();
+
 /* ---------- busca + filtros de cards ---------- */
 const cards=$$(".card[data-busca]");
 if(cards.length){
@@ -307,7 +406,7 @@ const lerKit = () => { try { return JSON.parse(localStorage.getItem(CHAVE_KIT)) 
 const salvarKit = k => { localStorage.setItem(CHAVE_KIT, JSON.stringify(k)); pintaContadorKit(); };
 function pintaContadorKit(){
   const n = lerKit().length;
-  $$('nav.menu a[href$="kit.html"]').forEach(a => {
+  $$('nav.menu a[href$="kit.html"], .menu-links a[href$="kit.html"]').forEach(a => {
     a.innerHTML = "🧺 Kit da Semana" + (n ? ' <span class="kit-badge">'+n+"</span>" : "");
   });
 }
