@@ -10,14 +10,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="alternate" type="application/rss+xml" title="Professor Cansado" href="../feed.xml">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="theme-color" content="#1649C8">
+<script>try{if(localStorage.getItem("pc-tema")==="escuro")document.documentElement.dataset.tema="escuro"}catch(e){}</script>
 </head>
 <body>
 <header class="site"><div class="header-in">
 <a class="logo" href="../index.html">Professor<br><span class="l2">Cansado</span>
 <small>Dinâmicas · BNCC · Escola pública</small></a>
-<nav class="menu" aria-label="Seções do blog"><a href="../index.html" class="">Início</a><a href="../dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="../planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="../noticias-da-educacao.html" class="">Notícias da Educação</a><a href="../dicas-de-aula.html" class="">Dicas de Aula</a><a href="../escola-publica-e-cansaco.html" class="ativo">Escola Pública e Cansaço</a><a href="../ferramentas.html" class="">Ferramentas da Sala</a><a href="../favoritos.html" class=" fav">★ Favoritos</a></nav>
+<nav class="menu" aria-label="Seções do blog"><a href="../index.html" class="">Início</a><a href="../dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="../planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="../noticias-da-educacao.html" class="">Notícias da Educação</a><a href="../dicas-de-aula.html" class="">Dicas de Aula</a><a href="../escola-publica-e-cansaco.html" class="ativo">Escola Pública e Cansaço</a><a href="../dinamica.html" class="">✨ Gerador de Dinâmica</a><a href="../gerador.html" class="">Gerador de Plano</a><a href="../ferramentas.html" class="">Ferramentas da Sala</a><a href="../quiz.html" class="">Quiz</a><a href="../kit.html" class="">🧺 Kit da Semana</a><a href="../favoritos.html" class=" fav">★ Favoritos</a></nav>
+<button class="btn-tema" id="alternar-tema" type="button" aria-label="Alternar modo escuro" title="Modo escuro">🌙</button>
 </div></header>
-<div class="marquee" aria-hidden="true"><div class="trilho"><span><b>1 conteúdo novo por dia</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span><span><b>1 conteúdo novo por dia</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span></div></div>
+<div class="marquee" aria-hidden="true"><div class="trilho"><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span></div></div>
 
 <div class="progresso" id="progresso-leitura"></div>
 <main>
@@ -34,7 +40,10 @@
 <a class="btn btn-verde" href="https://wa.me/?text=A infância não é uma espera. É a vida acontecendo. — https://profcansado.github.io/blog/artigos/a-infancia-nao-e-uma-espera.html" target="_blank" rel="noopener">WhatsApp</a>
 <button class="btn" type="button" id="copiar-link">Copiar link</button>
 <button class="btn btn-amarelo" type="button" id="imprimir-ficha">🖨 Imprimir ficha</button>
+
+
 </div>
+<nav class="toc oculto" id="toc" aria-label="Sumário do artigo"></nav>
 <div class="texto"><p>A gente passa tanto tempo preparando a criança para o futuro que esquece: ela já está vivendo.</p>
 <p>Brincando, perguntando, errando, tentando de novo. A infância não é um rascunho da vida adulta. É a vida acontecendo, agora, com a intensidade que só ela tem.</p>
 <p>E a escola, muitas vezes, é o lugar onde essa vida é interrompida — em nome da preparação.</p>
@@ -77,40 +86,50 @@
 </article>
 <section class="relacionados">
 <div class="secao-cab"><span class="ponto" style="background:#FF8FA3"></span><h2>Continue lendo</h2></div>
-<div class="grade"><article class="card" data-busca="O trabalho invisível do professor A aula dura 50 minutos. O trabalho do professor dura o dia inteiro — e quase ninguém vê. Escola Pública e Cansaço Todos" data-secao="escola-publica-e-cansaco"
+<div class="grade"><article class="card" data-busca="O trabalho invisível do professor A aula dura 50 minutos. O trabalho do professor dura o dia inteiro — e quase ninguém vê. Escola Pública e Cansaço Todos escola pública professor" data-secao="escola-publica-e-cansaco"
  data-etapa="Todos" data-tempo="10">
 <a class="capa" href="../artigos/o-trabalho-invisivel-do-professor.html" aria-label="O trabalho invisível do professor"><svg viewBox="0 0 800 450" role="img" aria-label="Capa: O trabalho invisível do professor" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#FFF6E9"/><circle cx="660" cy="90" r="150" fill="#FF8FA3"/><path d="M520 450 A150 150 0 0 1 820 450 Z" fill="#FFC400"/><rect x="56" y="52" width="86" height="86" rx="18" fill="#E63B2E" transform="rotate(-8 99 95)"/><circle cx="720" cy="330" r="34" fill="#E63B2E"/><rect x="0" y="408" width="800" height="42" fill="#FF8FA3"/><rect x="56" y="77" width="328" height="36" rx="18" fill="#FF8FA3"/><text x="74" y="101" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="19" fill="#17203A">ESCOLA PÚBLICA E CANSAÇO</text><text x="56" y="185" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="64" fill="#17203A" letter-spacing="-1">TRABALHO</text><text x="56" y="261" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="64" fill="#17203A" letter-spacing="-1">INVISÍVEL</text></svg></a>
 <div class="corpo">
 <span class="etiqueta" style="background:#FF8FA3;color:#17203A">Escola Pública e Cansaço</span>
 <h3><a href="../artigos/o-trabalho-invisivel-do-professor.html">O trabalho invisível do professor</a></h3>
 <p>A aula dura 50 minutos. O trabalho do professor dura o dia inteiro — e quase ninguém vê.</p>
+<div class="tags"><button class="tag" type="button" data-tag="escola pública">#escola pública</button><button class="tag" type="button" data-tag="professor">#professor</button></div>
 <div class="meta"><span>10/12/2026</span><span>Todos</span><span>⏱ 10 min</span></div>
-</div></article><article class="card" data-busca="Sábado não é dia de corrigir prova Você sobreviveu à semana. O sábado é seu — e proteger o descanso também é parte do trabalho. Escola Pública e Cansaço Todos" data-secao="escola-publica-e-cansaco"
+
+</div></article><article class="card" data-busca="Sábado não é dia de corrigir prova Você sobreviveu à semana. O sábado é seu — e proteger o descanso também é parte do trabalho. Escola Pública e Cansaço Todos escola pública professor" data-secao="escola-publica-e-cansaco"
  data-etapa="Todos" data-tempo="10">
 <a class="capa" href="../artigos/sabado-nao-e-dia-de-corrigir-prova.html" aria-label="Sábado não é dia de corrigir prova"><svg viewBox="0 0 800 450" role="img" aria-label="Capa: Sábado não é dia de corrigir prova" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#FFF6E9"/><circle cx="660" cy="90" r="150" fill="#FF8FA3"/><path d="M520 450 A150 150 0 0 1 820 450 Z" fill="#FFC400"/><rect x="56" y="52" width="86" height="86" rx="18" fill="#159A6C" transform="rotate(-8 99 95)"/><circle cx="720" cy="330" r="34" fill="#E63B2E"/><rect x="0" y="408" width="800" height="42" fill="#FF8FA3"/><rect x="56" y="117" width="328" height="36" rx="18" fill="#FF8FA3"/><text x="74" y="141" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="19" fill="#17203A">ESCOLA PÚBLICA E CANSAÇO</text><text x="56" y="225" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="64" fill="#17203A" letter-spacing="-1">SÁBADO É SEU</text></svg></a>
 <div class="corpo">
 <span class="etiqueta" style="background:#FF8FA3;color:#17203A">Escola Pública e Cansaço</span>
 <h3><a href="../artigos/sabado-nao-e-dia-de-corrigir-prova.html">Sábado não é dia de corrigir prova</a></h3>
 <p>Você sobreviveu à semana. O sábado é seu — e proteger o descanso também é parte do trabalho.</p>
+<div class="tags"><button class="tag" type="button" data-tag="escola pública">#escola pública</button><button class="tag" type="button" data-tag="professor">#professor</button></div>
 <div class="meta"><span>08/12/2026</span><span>Todos</span><span>⏱ 10 min</span></div>
-</div></article><article class="card" data-busca="Jogos de tabuleiro na aula: 5 jogos prontos com o que você já tem Dado, cartas e tampinhas viram aula de português, matemática e ciências — sem comprar nada e sem preparar a noite inteira. Dinâmicas e Jogos Fundamental I" data-secao="dinamicas-e-jogos"
+
+</div></article><article class="card" data-busca="Jogos de tabuleiro na aula: 5 jogos prontos com o que você já tem Dado, cartas e tampinhas viram aula de português, matemática e ciências — sem comprar nada e sem preparar a noite inteira. Dinâmicas e Jogos Fundamental I dinâmica jogo sala de aula Fundamental I" data-secao="dinamicas-e-jogos"
  data-etapa="Fundamental I" data-tempo="30">
 <a class="capa" href="../artigos/jogos-de-tabuleiro-na-aula.html" aria-label="Jogos de tabuleiro na aula: 5 jogos prontos com o que você já tem"><svg viewBox="0 0 800 450" role="img" aria-label="Capa: Jogos de tabuleiro na aula: 5 jogos prontos com o que você já tem" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#17203A"/><path d="M800 0 L800 450 L470 450 A330 330 0 0 1 800 0Z" fill="#FFC400"/><circle cx="120" cy="370" r="64" fill="#E63B2E"/><path d="M60 60 h120 l-60 104 Z" fill="#FF8FA3"/><rect x="600" y="56" width="130" height="34" rx="17" fill="#1649C8"/><rect x="0" y="0" width="800" height="26" fill="#E63B2E"/><rect x="56" y="77" width="244" height="36" rx="18" fill="#FFC400"/><text x="74" y="101" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="19" fill="#17203A">DINÂMICAS E JOGOS</text><text x="56" y="185" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="64" fill="#FFF6E9" letter-spacing="-1">JOGOS DE</text><text x="56" y="261" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="64" fill="#FFF6E9" letter-spacing="-1">TABULEIRO</text></svg></a>
 <div class="corpo">
 <span class="etiqueta" style="background:#FFC400;color:#17203A">Dinâmicas e Jogos</span>
 <h3><a href="../artigos/jogos-de-tabuleiro-na-aula.html">Jogos de tabuleiro na aula: 5 jogos prontos com o que você já tem</a></h3>
 <p>Dado, cartas e tampinhas viram aula de português, matemática e ciências — sem comprar nada e sem preparar a noite inteira.</p>
+<div class="tags"><button class="tag" type="button" data-tag="dinâmica">#dinâmica</button><button class="tag" type="button" data-tag="jogo">#jogo</button><button class="tag" type="button" data-tag="sala de aula">#sala de aula</button><button class="tag" type="button" data-tag="Fundamental I">#Fundamental I</button></div>
 <div class="meta"><span>13/12/2026</span><span>Fundamental I</span><span>⏱ 30 min</span></div>
+<button class="btn-kit" type="button" data-kit-add data-slug="jogos-de-tabuleiro-na-aula" data-titulo="Jogos de tabuleiro na aula: 5 jogos prontos com o que você já tem" data-url="../artigos/jogos-de-tabuleiro-na-aula.html" data-tempo="30">🧺 Adicionar ao kit</button>
 </div></article></div>
 </section>
 </main>
 <footer class="site"><div class="wrap">
 <div class="cols">
 <div style="flex:1 1 300px"><h2>Professor Cansado</h2>
-<p>Dinâmicas, jogos, notícias da educação e dicas de aula para quem ensina na escola pública — sem perder o domingo. Um conteúdo novo por dia.</p>
+<p>Dinâmicas, jogos, notícias da educação e dicas de aula para quem ensina na escola pública — sem perder o domingo.</p>
 <p><a href="https://www.instagram.com/profcansado">Instagram @profcansado</a></p></div>
 <div><h2 style="font-size:18px">Seções</h2><ul><li><a href="../dinamicas-e-jogos.html">Dinâmicas e Jogos</a></li><li><a href="../planejamentos-e-bncc.html">Planejamentos e BNCC</a></li><li><a href="../noticias-da-educacao.html">Notícias da Educação</a></li><li><a href="../dicas-de-aula.html">Dicas de Aula</a></li><li><a href="../escola-publica-e-cansaco.html">Escola Pública e Cansaço</a></li>
+<li><a href="../dinamica.html">Gerador Inteligente de Dinâmica</a></li>
+<li><a href="../gerador.html">Gerador de Plano de Aula</a></li>
 <li><a href="../ferramentas.html">Ferramentas da Sala</a></li>
+<li><a href="../kit.html">Kit da Semana</a></li>
+<li><a href="../quiz.html">Quiz do Professor</a></li>
 <li><a href="../favoritos.html">Meus favoritos</a></li></ul></div>
 <div><h2 style="font-size:18px">Pack Professor Cansado</h2>
 <ul><li><a href="https://profcansado.github.io/">Comprar na Kiwify — R$ 37</a></li>
