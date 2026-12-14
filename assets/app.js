@@ -407,6 +407,42 @@ if(contadores.length){
   }), {threshold:.4});
   contadores.forEach(c => io.observe(c));
 }
+/* ---------- painel vivo: sugestão do momento + curiosidades ---------- */
+(function(){
+  const textoEl = $("#momento-texto"), linkEl = $("#momento-link");
+  if(textoEl && linkEl){
+    const agora = new Date(), dia = agora.getDay(), hora = agora.getHours();
+    const S = (texto, rotulo, href) => ({texto, rotulo, href});
+    let s;
+    if(dia === 0 && hora >= 16) s = S("Domingo à noite não precisa virar plantão de planejamento: monte a semana em 20 minutos e feche o caderno.", "Planejar a semana em 20 min", "artigos/planeje-a-semana-em-20-minutos.html");
+    else if(dia === 0) s = S("Domingo é dia de recarregar: uma leitura curta da seção Leitura, sem compromisso com a segunda.", "Ler um texto curto", "leitura.html");
+    else if(dia === 1 && hora < 12) s = S("Segunda de manhã pede abertura rápida: gere uma dinâmica de papel e caneta para acordar a turma sem preparar nada.", "Dinâmica de abertura", "dinamica.html");
+    else if(dia === 6) s = S("Sábado, professor: nada de corrigir prova hoje. Que tal o quiz rápido ou uma leitura leve?", "Fazer o quiz do professor", "quiz.html");
+    else if(dia === 5 && hora >= 12) s = S("Sexta à tarde: feche a semana com uma dinâmica leve e deixe a correção para segunda — sábado não é dia de corrigir prova.", "Fechamento leve de sexta", "dinamica.html");
+    else if(dia === 4 && hora >= 16) s = S("Quinta no fim do dia é a hora de montar o Kit da Semana e entrar na sexta com tudo escolhido.", "Montar o Kit da Semana", "kit.html");
+    else if(hora >= 20) s = S("Já é noite: em vez de planejar do zero, gere a dinâmica de amanhã em um minuto e vá viver sua vida.", "Gerar a dinâmica de amanhã", "dinamica.html");
+    else if(hora < 12) s = S("Bom dia! Antes da primeira aula, uma dinâmica rápida de abertura muda o clima da turma inteira.", "Dinâmica rápida de abertura", "dinamica.html");
+    else if(hora >= 17) s = S("Fim de tarde: o medidor de barulho projetado na parede faz a turma se autorregular sem você gritar.", "Abrir o medidor de barulho", "ferramentas.html#medidor-decibeis");
+    else s = S("No meio do dia, uma leitura de poucos minutos rende ideia para a próxima aula — a seção Leitura tem textos curtos por tema.", "Ler algo rápido", "leitura.html");
+    textoEl.textContent = s.texto;
+    linkEl.textContent = s.rotulo;
+    linkEl.href = s.href;
+  }
+  const itens = $$("#curiosidades .curiosidade");
+  if(itens.length > 1){
+    let atual = 0, timer = null;
+    const mostra = i => {
+      atual = (i + itens.length) % itens.length;
+      itens.forEach((li, j) => li.classList.toggle("ativa", j === atual));
+    };
+    const gira = () => { if(!reduzMovimento) timer = setInterval(() => mostra(atual + 1), 7000); };
+    const para = () => { if(timer) clearInterval(timer); timer = null; };
+    const ant = $("#curiosidade-anterior"), prox = $("#curiosidade-proxima");
+    if(ant) ant.addEventListener("click", () => { para(); mostra(atual - 1); gira(); });
+    if(prox) prox.addEventListener("click", () => { para(); mostra(atual + 1); gira(); });
+    gira();
+  }
+})();
 const destaqueDia = $("#artigo-do-dia");
 if(destaqueDia && window.TODOS_POSTS && window.TODOS_POSTS.length){
   const hoje = new Date();
@@ -504,101 +540,6 @@ if(btnApresentar && texto){
     tela.addEventListener("click", e => { if(e.target === tela) avanca(1); });
     if(tela.requestFullscreen) tela.requestFullscreen().catch(()=>{});
     pinta();
-  });
-}
-
-/* ---------- gerador de plano de aula ---------- */
-const formGerador = $("#gerador-form");
-if(formGerador){
-  const ATIVIDADE = {
-    "Português": "leitura compartilhada de um trecho curto, conversa sobre o texto e produção escrita breve com começo guiado no quadro",
-    "Matemática": "desafio com material concreto ou desenho no caderno, resolução em duplas e socialização das estratégias no quadro",
-    "Ciências": "observação ou experimento simples com material da escola, registro em desenho/tabela e conversa sobre o que foi observado",
-    "História": "análise de uma fonte curta (imagem, mapa ou trecho), linha do tempo coletiva no quadro e debate orientado",
-    "Geografia": "leitura de mapa ou foto do bairro/cidade, localização coletiva e registro das observações no caderno",
-    "Arte": "apreciação de uma obra ou imagem, experimentação com o material disponível e roda rápida de apresentação das produções",
-    "Educação Física": "aquecimento com brincadeira de movimento, jogo principal com regras combinadas e volta à calma com conversa",
-    "Inglês": "escuta e repetição de frases curtas do tema, jogo de vocabulário em duplas e mini-diálogo guiado",
-    "Ensino Religioso": "história ou situação do cotidiano, conversa sobre valores e respeito às diferenças, registro em desenho ou frase",
-    "Projeto de Vida": "roda de conversa sobre o tema, registro individual no caderno e compromisso prático para a semana"
-  };
-  const TURMA = {
-    agitada: "Turma agitada: intercale momentos de movimento a cada bloco, combine sinais de atenção antes de começar e deixe a atividade principal em duplas em pé ou no pátio, se possível.",
-    mista: "Turma mista: ofereça a atividade em dois níveis (base e desafio) e junte duplas de níveis diferentes na socialização, sem expor ninguém.",
-    timida: "Turma tímida: comece com respostas escritas ou em duplas antes de pedir fala para a turma toda; valorize cada participação pelo nome.",
-    avancada: "Turma avançada: prepare um desafio extra para quem terminar antes (criar um exemplo novo do tema e explicar para um colega)."
-  };
-  formGerador.addEventListener("submit", e => {
-    e.preventDefault();
-    const etapa = $("#g-etapa").value, ano = $("#g-ano").value.trim() || "minha turma";
-    const disciplina = $("#g-disciplina").value;
-    const tema = $("#g-tema").value.trim() || "o tema da aula";
-    const tempo = parseInt($("#g-tempo").value, 10);
-    const turma = $("#g-turma").value, bncc = $("#g-bncc").value.trim();
-    const abertura = Math.max(5, Math.round(tempo * 0.15));
-    const fechamento = Math.max(5, Math.round(tempo * 0.15));
-    const desenvolvimento = tempo - abertura - fechamento;
-    const meio = Math.round(desenvolvimento * 0.45);
-    const resto = desenvolvimento - meio;
-    const atividade = ATIVIDADE[disciplina] || ATIVIDADE["Português"];
-    const objetivo = "Ao final da aula, os alunos do " + ano + " (" + etapa + ") serão capazes de compreender e aplicar " +
-      tema + " em " + disciplina + ", explicando com as próprias palavras o que aprenderam.";
-    const plano = [
-      "PLANO DE AULA — " + disciplina + " · " + ano + " (" + etapa + ")",
-      "Tema: " + tema + " · Tempo total: " + tempo + " minutos",
-      bncc ? "Habilidade BNCC (conferida pelo professor): " + bncc
-           : "Habilidade BNCC: (cole aqui o código oficial da habilidade que você trabalha)",
-      "Competências gerais envolvidas: conhecimento, pensamento científico, crítico e criativo, comunicação e responsabilidade (BNCC, sem código inventado).",
-      "",
-      "OBJETIVO",
-      objetivo,
-      "",
-      "1. ABERTURA (" + abertura + " min)",
-      "Pergunta disparadora sobre " + tema + " ligada à vida da turma; escute 3 ou 4 respostas sem corrigir ainda e apresente o objetivo da aula em uma frase.",
-      "",
-      "2. DESENVOLVIMENTO — PARTE 1 (" + meio + " min)",
-      "Apresente " + tema + " com um exemplo concreto no quadro, passo a passo, checando a compreensão com perguntas curtas a cada etapa.",
-      "",
-      "3. DESENVOLVIMENTO — PARTE 2 / ATIVIDADE (" + resto + " min)",
-      "Atividade: " + atividade + ", sempre em torno de " + tema + ". Circule pela sala, observe e anote quem precisa de ajuda.",
-      TURMA[turma],
-      "",
-      "4. FECHAMENTO (" + fechamento + " min)",
-      "Retome o objetivo, peça para dois ou três alunos explicarem " + tema + " com as próprias palavras e combine o que fica para a próxima aula.",
-      "",
-      "AVALIAÇÃO",
-      "Observação durante a atividade (participação, registro no caderno e explicação oral no fechamento). Anote quem atingiu o objetivo, quem está no caminho e quem precisa de retomada.",
-      "",
-      "REGISTRO PARA O DIÁRIO (copie e ajuste)",
-      "Aula de " + disciplina + " (" + ano + "): trabalho com " + tema + ". Abertura com pergunta disparadora, apresentação do conteúdo com exemplo no quadro, atividade prática em duplas e fechamento com socialização. Avaliação por observação e registro no caderno."
-    ].join("\n");
-    $("#plano-texto").value = plano;
-    $("#plano-saida").innerHTML =
-      "<h3>" + escHtml(disciplina) + " · " + escHtml(ano) + " — " + escHtml(tema) + "</h3>" +
-      "<p><strong>Objetivo:</strong> " + escHtml(objetivo) + "</p>" +
-      '<div class="plano-tempos">' +
-      "<span>Abertura <strong>" + abertura + " min</strong></span>" +
-      "<span>Conteúdo <strong>" + meio + " min</strong></span>" +
-      "<span>Atividade <strong>" + resto + " min</strong></span>" +
-      "<span>Fechamento <strong>" + fechamento + " min</strong></span></div>" +
-      "<p>" + escHtml(TURMA[turma]) + "</p>" +
-      "<p>Plano completo, avaliação e texto do diário estão no campo editável abaixo.</p>";
-    $("#plano-saida").scrollIntoView({block:"nearest"});
-  });
-  const copiar = $("#plano-copiar");
-  if(copiar) copiar.addEventListener("click", async () => {
-    const txt = $("#plano-texto").value;
-    if(!txt){ copiar.textContent = "Gere o plano primeiro"; }
-    else {
-      try { await navigator.clipboard.writeText(txt); copiar.textContent = "Plano copiado ✓"; }
-      catch(e){ $("#plano-texto").select(); copiar.textContent = "Selecione e copie (Ctrl+C)"; }
-    }
-    setTimeout(() => copiar.textContent = "Copiar plano", 2400);
-  });
-  const imprimir = $("#plano-imprimir");
-  if(imprimir) imprimir.addEventListener("click", () => {
-    document.body.classList.add("imprimir-plano"); print();
-    setTimeout(() => document.body.classList.remove("imprimir-plano"), 500);
   });
 }
 
@@ -896,7 +837,28 @@ if(quizPergunta){
     if(db >= limiteAmarelo) return "amarelo";
     return "verde";
   }
-  window.PCDecibel = {rmsParaDb, faixaDoDb};
+  // comparativo com sons reais (dBA típicos CDC/NIOSH/OMS)
+  const COMPARATIVOS = [
+    {ate:35,  frase:"Isso é o barulho de um sussurro a 1 metro. Silêncio de prova — momento raro, registrem."},
+    {ate:45,  frase:"Isso é o barulho de uma biblioteca. Dá para ouvir a página virando."},
+    {ate:55,  frase:"Isso é o barulho de uma chuva moderada lá fora. Clima de concentração."},
+    {ate:63,  frase:"Isso é o barulho de uma conversa normal, de pertinho. Uma conversa por vez e funciona."},
+    {ate:68,  frase:"Isso é o barulho de uma conversa animada, com risadas. A energia subiu — segurem as rédeas."},
+    {ate:73,  frase:"A turma está competindo com um aspirador de pó ligado. Spoiler: ninguém ganha essa disputa."},
+    {ate:78,  frase:"Isso é o barulho de um restaurante lotado na hora do almoço. Cadê o garçom dessa sala?"},
+    {ate:88,  frase:"Isso é o barulho do trânsito pesado — ou de um secador de cabelo no máximo. Para falar, só gritando."},
+    {ate:95,  frase:"Isso é o barulho de um cortador de grama — ou de uma motocicleta passando. A aula virou obra."},
+    {ate:105, frase:"Isso é o barulho de um show — ou do trem do metrô chegando. E ninguém pagou ingresso."},
+    {ate:115, frase:"Isso é o barulho de uma motosserra, ou de uma buzina bem do lado. Socorro, tímpanos."},
+    {ate:125, frase:"Isso é o barulho de uma sirene de ambulância de perto — ou de um avião decolando a 300 metros."},
+    {ate:135, frase:"Isso é o barulho de uma turbina de avião a 30 metros. É o limiar da dor — impossível numa sala, ainda bem."},
+    {ate:Infinity, frase:"Isso é o barulho de um jato decolando de perto, ou de fogos estourando ao lado. Nem pensar."}
+  ];
+  function comparativoDoDb(db){
+    const i = COMPARATIVOS.findIndex(c => db < c.ate);
+    return {indice: i, frase: COMPARATIVOS[i].frase};
+  }
+  window.PCDecibel = {rmsParaDb, faixaDoDb, comparativoDoDb};
   if(!palco) return;
 
   const valorEl = $("#db-valor"), barraEl = $("#db-barra-preenche"),
@@ -905,6 +867,29 @@ if(quizPergunta){
         btnIniciar = $("#db-iniciar"), btnParar = $("#db-parar"),
         canvas = $("#db-historico"), ctx = canvas.getContext ? canvas.getContext("2d") : null;
   const luzesDb = {verde: $("#db-luz-verde"), amarelo: $("#db-luz-amarelo"), vermelho: $("#db-luz-vermelho")};
+  const comparativoEl = $("#db-comparativo"), seloOuvidoEl = $("#db-selo-ouvido");
+  const reguaItens = $$("[data-db-faixa]");
+  const FRASE_NEUTRA = comparativoEl ? comparativoEl.textContent : "";
+  let ultimaFaixaComp = -1;
+  function mostraComparativo(db){
+    const comp = comparativoDoDb(db);
+    if(comp.indice !== ultimaFaixaComp){
+      ultimaFaixaComp = comp.indice;
+      if(comparativoEl) comparativoEl.textContent = comp.frase;
+      reguaItens.forEach((li, i) => {
+        li.classList.toggle("atual", i === comp.indice);
+        if(i === comp.indice) li.setAttribute("aria-current", "true");
+        else li.removeAttribute("aria-current");
+      });
+    }
+    if(seloOuvidoEl) seloOuvidoEl.hidden = db < 85;
+  }
+  function limpaComparativo(){
+    ultimaFaixaComp = -1;
+    if(comparativoEl) comparativoEl.textContent = FRASE_NEUTRA;
+    if(seloOuvidoEl) seloOuvidoEl.hidden = true;
+    reguaItens.forEach(li => { li.classList.remove("atual"); li.removeAttribute("aria-current"); });
+  }
   const ESTADOS = {verde:["🟢 Tranquilo","#159A6C"], amarelo:["🟡 Atenção, voz baixinha","#B8860B"],
                    vermelho:["🔴 Barulho demais!","#E63B2E"]};
 
@@ -962,6 +947,7 @@ if(quizPergunta){
       el.classList.toggle("acesa", nome === faixa));
     estadoEl.textContent = ESTADOS[faixa][0];
     estadoEl.style.color = ESTADOS[faixa][1];
+    mostraComparativo(db);
     palco.classList.toggle("alerta", faixa === "vermelho");
     if(db > pico){ pico = db; picoEl.textContent = Math.round(pico); }
     const agora = performance.now();
@@ -1038,6 +1024,7 @@ if(quizPergunta){
     palco.classList.remove("alerta");
     estadoEl.textContent = "Microfone desligado";
     estadoEl.style.color = "";
+    limpaComparativo();
   }
   btnIniciar.addEventListener("click", iniciar);
   btnParar.addEventListener("click", parar);
@@ -1055,47 +1042,155 @@ if(quizPergunta){
 })();
 
 
-/* ---------- gerador inteligente de dinâmica (motor de regras) ---------- */
+
+/* ---------- seção Leitura: busca, temas, ordenação, surpresa, continuar ---------- */
+(function(){
+  const grade = $("#leitura-grade");
+  if(grade){
+    const cards = $$("[data-leitura-card]", grade);
+    const busca = $("#leitura-busca"), ordem = $("#leitura-ordem"),
+          contagem = $("#leitura-contagem"), vazio = $("#leitura-vazio");
+    let tema = new URLSearchParams(location.search).get("tema") || "todos";
+    const aplica = () => {
+      const q = norm(busca ? busca.value : "");
+      let visiveis = 0;
+      cards.forEach(c => {
+        const ok = (tema === "todos" || c.dataset.tema === tema) &&
+                   (!q || norm(c.dataset.busca).includes(q));
+        c.classList.toggle("oculto", !ok);
+        if(ok) visiveis++;
+      });
+      const ordenados = [...cards].sort((a, b) =>
+        ordem.value === "curtos" ? (+a.dataset.minutos - +b.dataset.minutos) ||
+                                   b.dataset.data.localeCompare(a.dataset.data)
+        : ordem.value === "az" ? a.dataset.titulo.localeCompare(b.dataset.titulo, "pt-BR")
+        : b.dataset.data.localeCompare(a.dataset.data));
+      ordenados.forEach(c => grade.appendChild(c));
+      if(contagem) contagem.textContent = visiveis === cards.length
+        ? cards.length + " textos para ler"
+        : visiveis + " de " + cards.length + " textos";
+      if(vazio) vazio.classList.toggle("oculto", visiveis > 0);
+      $$("[data-leitura-tema]").forEach(chip =>
+        chip.setAttribute("aria-pressed", chip.dataset.leituraTema === tema ? "true" : "false"));
+    };
+    $$("[data-leitura-tema]").forEach(chip => chip.addEventListener("click", () => {
+      tema = chip.dataset.leituraTema; aplica();
+    }));
+    if(busca) busca.addEventListener("input", aplica);
+    if(ordem) ordem.addEventListener("change", aplica);
+    aplica();
+    const surpresa = $("#leitura-surpresa");
+    if(surpresa && window.LEITURA_TEXTOS && window.LEITURA_TEXTOS.length)
+      surpresa.addEventListener("click", () => {
+        const t = window.LEITURA_TEXTOS[Math.floor(Math.random() * window.LEITURA_TEXTOS.length)];
+        location.href = t.url;
+      });
+    // continuar lendo (progresso salvo na página do texto)
+    const caixa = $("#continuar-lendo");
+    if(caixa){
+      let progresso = {};
+      try { progresso = JSON.parse(localStorage.getItem("pc-leitura-progresso")) || {}; } catch(e){}
+      const recentes = Object.values(progresso)
+        .filter(p => p.pct > 2 && p.pct < 95)
+        .sort((a, b) => b.quando - a.quando).slice(0, 3);
+      if(recentes.length){
+        caixa.innerHTML = "<h2>▶ Continuar lendo</h2><div class=\"continuar-lista\">" +
+          recentes.map(p => '<a class="continuar-item" href="' + p.url + '">' +
+            "<strong>" + escHtml(p.titulo) + "</strong>" +
+            '<span class="continuar-barra"><i style="width:' + Math.round(p.pct) + '%"></i></span>' +
+            "<small>" + Math.round(p.pct) + "% lido</small></a>").join("") + "</div>";
+        caixa.classList.remove("oculto");
+      }
+    }
+    // entrada suave dos cards ao rolar (sem esconder se JS/animação falhar)
+    if("IntersectionObserver" in window &&
+       !matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if(e.isIntersecting){ e.target.classList.add("visivel"); io.unobserve(e.target); }
+      }), {threshold:.06});
+      cards.forEach(c => { c.classList.add("revelar"); io.observe(c); });
+      setTimeout(() => cards.forEach(c => c.classList.add("visivel")), 1600);
+    }
+  }
+  // página do texto: progresso salvo + tempo restante
+  const artigo = $(".leitura-artigo");
+  if(artigo){
+    const slug = artigo.dataset.leituraSlug;
+    const minutos = parseInt(artigo.dataset.leituraMinutos, 10) || 1;
+    const restante = $("#leitura-restante");
+    const titulo = ($("h1", artigo) || {}).textContent || slug;
+    let ultimo = 0;
+    const registra = () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      const pct = max > 0 ? Math.min(100, h.scrollTop / max * 100) : 100;
+      if(restante){
+        const faltam = Math.ceil(minutos * (1 - pct / 100));
+        restante.textContent = pct >= 98 ? "✓ leitura concluída"
+          : "faltam ~" + Math.max(1, faltam) + " min";
+      }
+      const agora = Date.now();
+      if(agora - ultimo < 800) return;
+      ultimo = agora;
+      let progresso = {};
+      try { progresso = JSON.parse(localStorage.getItem("pc-leitura-progresso")) || {}; } catch(e){}
+      progresso[slug] = {titulo, url: "leitura/" + slug + ".html", pct, quando: agora};
+      try { localStorage.setItem("pc-leitura-progresso", JSON.stringify(progresso)); } catch(e){}
+    };
+    addEventListener("scroll", registra, {passive:true});
+    registra();
+  }
+})();
+
+/* ---------- gerador inteligente de dinâmica (motor de regras) ----------
+   Regra dura (Igor, 2026-12-13): toda dinâmica cabe numa única aula e usa
+   NO MÁXIMO papel e caneta/lápis dos alunos. Sem impressos, sem celular,
+   sem sair da sala, sem preparação prévia. */
 (function(){
   const TODAS_ETAPAS = ["Educação Infantil","Fundamental I","Fundamental II","Ensino Médio"];
   const SEM_INFANTIL = ["Fundamental I","Fundamental II","Ensino Médio"];
   const FUND_MEDIO = ["Fundamental II","Ensino Médio"];
+  const SELO = "Papel e caneta · 1 aula · zero preparação";
   // campos: id, nome, acao (o coração da mecânica), etapas, objetivos, momentos,
-  // tempo [min,max], energia, barulho 1-3, espacos, materiais necessários,
-  // formatos, inclusao (facilidades), competicao, saiSala, materialPago
-  function M(id,nome,acao,etapas,objetivos,momentos,tempo,energia,barulho,espacos,materiais,formatos,inclusao,extra){
+  // tempo [min,max] (máx. 50 = uma aula), energia, barulho 1-3, formatos,
+  // inclusao (facilidades), material ("papel" ou "nenhum"), competicao
+  function M(id,nome,acao,etapas,objetivos,momentos,tempo,energia,barulho,formatos,inclusao,extra){
     return Object.assign({id,nome,acao,etapas,objetivos,momentos,tempo,energia,barulho,
-      espacos,materiais,formatos,inclusao,competicao:false,saiSala:false,materialPago:false}, extra||{});
+      formatos,inclusao,material:"papel",competicao:false}, extra||{});
   }
   const MECANICAS = [
-    M("quiz-equipes","Quiz em equipes","perguntas-relâmpago sobre o tema, com resposta simultânea em plaquinhas de papel",SEM_INFANTIL,["revisar","fixar","avaliar","ativar"],["desenvolvimento","fechamento"],[10,30],"moderada",2,["sala","fixas"],["papel"],["grupos","duplas"],["tdah","timido"],{competicao:true}),
-    M("caca-conceitos","Caça ao tesouro de conceitos","cartões com pistas e conceitos do tema escondidos pela sala, que as equipes encontram e conectam",TODAS_ETAPAS,["revisar","fixar","ativar","introduzir"],["desenvolvimento"],[15,45],"alta",3,["sala","patio","quadra"],["impressos"],["grupos"],["tdah"],{competicao:true}),
-    M("debate-relampago","Debate relâmpago","dois lados defendem posições opostas sobre o tema em falas cronometradas de 1 minuto",FUND_MEDIO,["introduzir","fixar","avaliar"],["desenvolvimento","fechamento"],[15,30],"moderada",2,["sala","fixas"],["quadro"],["turma","grupos"],["visao"]),
-    M("estacoes","Estações rotativas","estações com tarefas curtas e diferentes sobre o tema, com rodízio cronometrado",SEM_INFANTIL,["fixar","revisar","introduzir"],["desenvolvimento"],[20,45],"moderada",2,["sala"],["papel","impressos"],["grupos"],["tdah","autista"]),
-    M("bingo","Bingo de conteúdo","cartelas com termos do tema; o professor lê definições e a turma marca o termo correspondente",TODAS_ETAPAS,["revisar","fixar","avaliar"],["desenvolvimento","fechamento"],[10,30],"moderada",2,["sala","fixas"],["impressos"],["individual","duplas"],["autista","timido","mobilidade"],{competicao:true}),
-    M("pescaria","Pescaria de perguntas","peixinhos/cartões de papel com perguntas do tema para pescar e responder em dupla",TODAS_ETAPAS,["revisar","fixar","introduzir"],["abertura","desenvolvimento"],[10,30],"moderada",2,["sala"],["papel","reciclado"],["duplas","grupos"],["tdah"]),
-    M("tribunal","Tribunal do tema","um caso ligado ao tema é julgado: acusação, defesa, testemunhas e júri da turma",FUND_MEDIO,["fixar","avaliar","introduzir"],["desenvolvimento"],[20,45],"moderada",2,["sala","fixas"],["quadro"],["turma","grupos"],["visao"]),
-    M("mapa-vivo","Mapa vivo","a turma constrói um mapa/esquema gigante do tema no quadro ou no chão, conectando ideias com linhas e setas",SEM_INFANTIL,["introduzir","revisar","fixar"],["abertura","desenvolvimento"],[10,30],"moderada",2,["sala","patio"],["quadro"],["turma","grupos"],["visao","mobilidade"]),
-    M("entrevista","Entrevista relâmpago","duplas se entrevistam com perguntas do tema, trocando de parceiro a cada rodada",SEM_INFANTIL,["integrar","introduzir","revisar","ativar"],["abertura","desenvolvimento"],[5,20],"moderada",3,["sala","patio"],["nenhum"],["duplas"],["tdah"],{saiSala:false}),
-    M("construcao-coletiva","Construção coletiva","cada grupo constrói uma parte de um produto final sobre o tema e a turma monta o todo",TODAS_ETAPAS,["fixar","introduzir","integrar"],["desenvolvimento"],[20,45],"moderada",2,["sala"],["papel","reciclado"],["grupos"],["autista","timido","mobilidade"]),
-    M("verdade-mentira","Verdade ou mentira","afirmações sobre o tema: a turma vota com o corpo (um lado da sala para cada resposta) e justifica",TODAS_ETAPAS,["revisar","avaliar","ativar","introduzir"],["abertura","fechamento"],[5,15],"alta",2,["sala","patio","quadra"],["nenhum"],["turma"],["tdah"],{}),
-    M("corrida-quadro","Corrida do quadro","representantes correm ao quadro para resolver o desafio do tema enquanto a equipe ajuda da carteira",SEM_INFANTIL,["fixar","revisar","ativar"],["desenvolvimento","fechamento"],[10,20],"alta",3,["sala"],["quadro"],["grupos"],["tdah"],{competicao:true}),
-    M("telefone-conceitos","Telefone sem fio de conceitos","um conceito do tema passa de ouvido em ouvido e a turma compara o que chegou com o original",TODAS_ETAPAS,["integrar","ativar","fechar"],["abertura","fechamento"],[5,15],"moderada",2,["sala","fixas"],["nenhum"],["turma"],["mobilidade","timido"]),
-    M("galeria","Galeria de produções","produções sobre o tema expostas pela sala; a turma circula, observa e deixa comentários em bilhetes",SEM_INFANTIL,["avaliar","fixar","fechar"],["desenvolvimento","fechamento"],[15,30],"calma",2,["sala"],["papel"],["individual","duplas"],["timido","autista"]),
-    M("semaforo-conceitos","Semáforo dos conceitos","cartões verde/amarelo/vermelho: a turma sinaliza o quanto entendeu cada ponto do tema",TODAS_ETAPAS,["avaliar","fechar","introduzir"],["abertura","fechamento"],[5,10],"calma",1,["sala","fixas"],["papel"],["individual","turma"],["autista","timido","mobilidade"]),
-    M("historia-cadeia","História em cadeia","cada aluno acrescenta uma frase a uma história coletiva que precisa usar o tema da aula",SEM_INFANTIL,["fixar","integrar","ativar"],["desenvolvimento","fechamento"],[10,20],"moderada",2,["sala","fixas"],["nenhum"],["turma"],["visao"]),
-    M("detetive","Detetive do tema","pistas progressivas sobre um conceito/personagem do tema; a turma deduz antes da última pista",TODAS_ETAPAS,["introduzir","revisar","ativar"],["abertura","desenvolvimento"],[10,20],"moderada",2,["sala","fixas"],["quadro"],["turma","grupos"],["autista","timido"]),
-    M("roda-conversa","Roda de conversa guiada","pergunta central sobre o tema, fala com objeto da palavra e síntese coletiva no quadro",TODAS_ETAPAS,["integrar","acalmar","fechar","introduzir"],["abertura","fechamento"],[10,30],"calma",1,["sala","patio"],["nenhum"],["turma"],["autista","mobilidade"]),
-    M("mimica-conceitos","Mímica de conceitos","um aluno representa um termo do tema sem falar; a equipe adivinha e explica o conceito",TODAS_ETAPAS,["revisar","fixar","ativar","integrar"],["desenvolvimento","fechamento"],[10,20],"alta",3,["sala","patio","quadra"],["papel"],["grupos"],["tdah"],{competicao:true}),
-    M("linha-tempo-viva","Linha do tempo viva","alunos seguram cartões de eventos/fatos do tema e a turma os ordena fisicamente",SEM_INFANTIL,["fixar","revisar","introduzir"],["desenvolvimento"],[10,25],"moderada",2,["sala","patio"],["impressos"],["turma","grupos"],["tdah","visao"]),
-    M("problema-relogio","Problema contra o relógio","desafio do tema com tempo marcado no quadro e estratégias comparadas ao final",SEM_INFANTIL,["fixar","avaliar","ativar"],["desenvolvimento","fechamento"],[5,15],"moderada",1,["sala","fixas"],["papel"],["individual","duplas"],["timido","mobilidade"],{competicao:true}),
-    M("jornal-turma","Jornal da turma","grupos viram redações e produzem a manchete e a notícia do tema como se fosse jornal de verdade",FUND_MEDIO,["fixar","avaliar","introduzir"],["desenvolvimento"],[20,45],"moderada",2,["sala"],["papel"],["grupos"],["timido","autista"]),
-    M("respiracao-foco","Respiração e foco","respiração guiada e visualização curta ligadas ao tema, para baixar a energia e concentrar",TODAS_ETAPAS,["acalmar","fechar"],["abertura","fechamento"],[5,10],"calma",1,["sala","fixas"],["nenhum"],["turma","individual"],["autista","tdah","mobilidade","timido","visao"]),
-    M("quiz-celular","Quiz interativo no celular","perguntas do tema respondidas pelo celular, com placar projetado e comentários entre rodadas",FUND_MEDIO,["revisar","fixar","avaliar","ativar"],["desenvolvimento","fechamento"],[10,25],"alta",2,["sala","fixas"],["celular"],["individual","duplas"],["tdah"],{competicao:true}),
-    M("danca-congelou","Congelou e respondeu","música e movimento; quando para, quem for sorteado responde a uma pergunta do tema",TODAS_ETAPAS,["ativar","revisar","integrar"],["abertura","desenvolvimento"],[5,15],"alta",3,["patio","quadra","sala"],["celular"],["turma"],["tdah"],{}),
-    M("cartas-pergunta","Cartas de pergunta","cartões com perguntas em níveis (fácil/médio/desafio) sorteados pelas duplas",SEM_INFANTIL,["revisar","fixar","avaliar"],["desenvolvimento"],[10,30],"calma",2,["sala","fixas"],["impressos"],["duplas"],["autista","timido","mobilidade"]),
-    M("ensina-colega","Ensina o colega","cada dupla domina uma parte do tema e ensina para outra dupla, que depois explica de volta",SEM_INFANTIL,["fixar","revisar","avaliar"],["desenvolvimento","fechamento"],[15,30],"moderada",2,["sala","fixas"],["papel"],["duplas"],["timido"]),
-    M("despedida-circulo","Círculo de despedida","cada aluno diz uma palavra/frase do que leva da aula ou do ano, em círculo, com registro coletivo",TODAS_ETAPAS,["fechar","integrar","acalmar"],["fechamento"],[5,20],"calma",1,["sala","patio"],["nenhum"],["turma"],["autista","mobilidade","timido"])
+    M("quiz-papel","Quiz no papel","perguntas-relâmpago sobre o tema: cada aluno escreve a resposta na folha e levanta a folha ao mesmo tempo, para ninguém copiar",SEM_INFANTIL,["revisar","fixar","avaliar","ativar"],["desenvolvimento","fechamento"],[10,30],"alta",2,["individual","duplas","grupos"],["tdah","timido","mobilidade"],{competicao:true}),
+    M("bilhete-entrada","Bilhete de entrada","na chegada, cada aluno escreve na folha o que lembra do tema e uma dúvida; as dúvidas viram o roteiro da aula",SEM_INFANTIL,["introduzir","revisar","avaliar"],["abertura"],[5,15],"calma",1,["individual"],["autista","timido","mobilidade"]),
+    M("antes-depois","Antes e depois","a folha é dividida ao meio: de um lado, o que já sei do tema; do outro, ao fim da aula, o que aprendi de novo",TODAS_ETAPAS,["introduzir","avaliar","fechar"],["abertura","fechamento"],[5,15],"calma",1,["individual"],["autista","timido","mobilidade"]),
+    M("pergunta-secreta","Pergunta secreta","cada aluno escreve uma pergunta sobre o tema sem assinar; as folhas são embaralhadas e redistribuídas para responder",SEM_INFANTIL,["revisar","fixar","integrar","avaliar"],["desenvolvimento","fechamento"],[10,25],"moderada",2,["individual","duplas"],["timido","autista"]),
+    M("entrevista-papel","Entrevista no papel","a folha circula: cada aluno escreve uma pergunta sobre o tema, passa a folha ao colega, que responde e escreve a próxima pergunta",SEM_INFANTIL,["integrar","introduzir","revisar"],["abertura","desenvolvimento"],[10,25],"moderada",2,["duplas","grupos","turma"],["tdah","mobilidade"]),
+    M("historia-cadeia","História em cadeia escrita","cada aluno escreve uma frase de uma história que precisa usar o tema, dobra a folha deixando só a última frase visível e passa adiante",SEM_INFANTIL,["fixar","integrar","ativar"],["desenvolvimento","fechamento"],[10,30],"moderada",2,["turma","grupos"],["timido","visao"]),
+    M("telefone-escrito","Telefone sem fio escrito","uma frase sobre o tema é escrita, dobrada e passada de mão em mão, cada um reescrevendo o que entendeu; no fim, compara-se com a original",TODAS_ETAPAS,["integrar","ativar","fechar"],["abertura","fechamento"],[5,15],"moderada",2,["turma","grupos"],["mobilidade","timido"]),
+    M("mapa-mental","Mapa mental relâmpago","o tema vai no centro da folha e cada aluno puxa ramificações com palavras, desenhos e setas em tempo marcado; depois compara com a dupla",TODAS_ETAPAS,["introduzir","revisar","fixar"],["abertura","desenvolvimento"],[10,25],"calma",1,["individual","duplas"],["autista","timido","mobilidade"]),
+    M("desenho-explica","Desenha e explica","cada aluno desenha o conceito do tema sem escrever a palavra; a dupla adivinha e escreve a explicação do conceito desenhado",TODAS_ETAPAS,["introduzir","revisar","fixar","integrar"],["desenvolvimento","fechamento"],[10,25],"moderada",2,["duplas","individual"],["timido","visao"]),
+    M("detetive-erros","Detetive de erros","o professor dita ou escreve frases sobre o tema com erros plantados; cada aluno caça, circula na folha e corrige os erros",SEM_INFANTIL,["revisar","fixar","avaliar"],["desenvolvimento","fechamento"],[10,25],"moderada",1,["individual","duplas"],["autista","timido","mobilidade"]),
+    M("detetive-pistas","Detetive das pistas","pistas sobre um conceito do tema são reveladas uma a uma; a cada pista, o aluno anota seu palpite na folha e pode mudar de ideia",TODAS_ETAPAS,["introduzir","revisar","ativar"],["abertura","desenvolvimento"],[10,20],"moderada",2,["individual","turma","grupos"],["autista","timido","mobilidade"]),
+    M("tres-dois-um","3-2-1 do tema","cada aluno escreve 3 coisas que aprendeu, 2 exemplos e 1 dúvida sobre o tema; as dúvidas são respondidas em voz alta",SEM_INFANTIL,["revisar","avaliar","fechar"],["fechamento"],[5,15],"calma",1,["individual"],["autista","timido","mobilidade"]),
+    M("resumo-uma-frase","Resumo em uma frase","o desafio é resumir o tema numa única frase curta na folha; as melhores frases são lidas e a turma vota na mais completa",FUND_MEDIO,["fixar","avaliar","fechar"],["fechamento","desenvolvimento"],[5,15],"moderada",2,["individual","duplas"],["timido"]),
+    M("verdade-mentira","Verdade ou mentira no papel","afirmações sobre o tema: cada aluno escreve V ou M na folha para cada uma e justifica as falsas corrigindo a frase",TODAS_ETAPAS,["revisar","avaliar","ativar","introduzir"],["abertura","fechamento"],[5,20],"alta",2,["individual","turma"],["tdah","timido","mobilidade"]),
+    M("semaforo-papel","Semáforo do entendimento","para cada ponto do tema, o aluno escreve na folha verde (entendi), amarelo (mais ou menos) ou vermelho (travei) — sem se expor",TODAS_ETAPAS,["avaliar","fechar","introduzir"],["abertura","fechamento"],[5,10],"calma",1,["individual","turma"],["autista","timido","mobilidade"]),
+    M("bingo-papel","Bingo montado na hora","cada aluno desenha a própria cartela 3×3 na folha e preenche com termos do tema; o professor lê definições e a turma marca o termo",TODAS_ETAPAS,["revisar","fixar","avaliar","ativar"],["desenvolvimento","fechamento"],[15,35],"alta",2,["individual","duplas"],["autista","timido","mobilidade"],{competicao:true}),
+    M("problema-relogio","Problema contra o relógio","desafio do tema resolvido na folha com tempo marcado; ao final, estratégias diferentes são comparadas",SEM_INFANTIL,["fixar","avaliar","ativar"],["desenvolvimento","fechamento"],[5,20],"moderada",1,["individual","duplas"],["timido","mobilidade"],{competicao:true}),
+    M("leilao-ideias","Leilão de ideias","cada dupla recebe 100 pontos fictícios anotados na folha e dá lances nas afirmações sobre o tema que julga verdadeiras; ganha quem investir melhor",FUND_MEDIO,["revisar","fixar","ativar","avaliar"],["desenvolvimento"],[15,35],"alta",3,["duplas","grupos"],["tdah"],{competicao:true}),
+    M("tribunal-papel","Tribunal no papel","um caso ligado ao tema é julgado por escrito: acusação e defesa registram argumentos na folha e o júri vota com justificativa",FUND_MEDIO,["fixar","avaliar","introduzir"],["desenvolvimento"],[20,50],"moderada",2,["grupos","turma"],["timido","mobilidade"]),
+    M("placar-argumentos","Placar de argumentos","duas posições sobre o tema: cada grupo lista argumentos na folha, troca com o grupo rival e rebate ponto a ponto por escrito",FUND_MEDIO,["introduzir","fixar","avaliar"],["desenvolvimento","fechamento"],[15,40],"moderada",2,["grupos","duplas"],["timido","mobilidade"]),
+    M("ranking-justificado","Ranking justificado","cada aluno ordena itens do tema do mais para o menos importante na folha e justifica o primeiro e o último lugar",SEM_INFANTIL,["introduzir","fixar","avaliar"],["abertura","desenvolvimento"],[10,25],"calma",2,["individual","duplas","grupos"],["timido","autista"]),
+    M("manchete-tema","Manchete do tema","a turma vira redação: cada grupo escreve a manchete e as três primeiras linhas da notícia do tema, como jornal de verdade",FUND_MEDIO,["fixar","avaliar","introduzir"],["desenvolvimento","fechamento"],[15,40],"moderada",2,["grupos","duplas"],["timido","autista"]),
+    M("carta-personagem","Carta ao personagem","cada aluno escreve uma carta curta para um personagem, cientista ou figura ligada ao tema, com uma pergunta e uma opinião",SEM_INFANTIL,["fixar","introduzir","fechar"],["desenvolvimento","fechamento"],[10,30],"calma",1,["individual"],["timido","autista","mobilidade"]),
+    M("carta-futuro","Carta para o futuro","cada aluno escreve para si mesmo o que aprendeu do tema e o que quer lembrar na prova ou no próximo ano; a folha fica guardada no caderno",SEM_INFANTIL,["fechar","integrar","avaliar"],["fechamento"],[10,25],"calma",1,["individual"],["timido","autista","mobilidade"]),
+    M("contrato-turma","Contrato da turma","a turma negocia e escreve os combinados da aula ou do bimestre; cada aluno assina a folha do grupo como compromisso",TODAS_ETAPAS,["integrar","acalmar","introduzir"],["abertura","fechamento"],[10,30],"calma",2,["grupos","turma"],["autista","mobilidade"]),
+    M("ensina-colega","Ensina o colega na folha","cada dupla domina uma parte do tema, escreve a explicação na folha e troca com outra dupla, que lê e escreve uma pergunta de volta",SEM_INFANTIL,["fixar","revisar","avaliar"],["desenvolvimento","fechamento"],[15,35],"moderada",2,["duplas"],["timido","mobilidade"]),
+    M("revisao-bilhete","Revisão com bilhete","as produções sobre o tema trocam de mãos: quem recebe deixa um bilhete na folha com um elogio específico e uma sugestão",SEM_INFANTIL,["avaliar","fixar","fechar"],["desenvolvimento","fechamento"],[10,30],"calma",1,["individual","duplas"],["timido","autista","mobilidade"]),
+    M("linha-tempo-papel","Linha do tempo na folha","cada aluno desenha uma linha na folha e ordena fatos, etapas ou eventos do tema, ligando com setas de causa e consequência",SEM_INFANTIL,["fixar","revisar","introduzir"],["desenvolvimento"],[10,30],"calma",1,["individual","duplas","grupos"],["autista","mobilidade"]),
+    M("quem-sou-eu","Quem sou eu no papel","cada aluno escreve um conceito do tema no topo da folha do colega, que descobre qual é fazendo perguntas de sim ou não por escrito",SEM_INFANTIL,["revisar","fixar","integrar","ativar"],["desenvolvimento","fechamento"],[10,25],"alta",3,["duplas","grupos"],["tdah","mobilidade"],{competicao:true}),
+    M("passa-pergunta","Passa a pergunta","a folha gira pelo grupo: cada aluno responde a pergunta anterior sobre o tema e escreve uma nova, mais difícil, para o próximo",SEM_INFANTIL,["revisar","fixar","ativar"],["desenvolvimento"],[10,30],"moderada",2,["grupos"],["tdah","mobilidade"]),
+    M("respiracao-escrita","Respira e escreve","respiração guiada de um minuto e, em silêncio, cada aluno escreve uma palavra do tema e o que ela significa para ele",TODAS_ETAPAS,["acalmar","fechar"],["abertura","fechamento"],[5,10],"calma",1,["individual","turma"],["autista","tdah","mobilidade","timido","visao"]),
+    M("despedida-bilhete","Bilhete de despedida","cada aluno escreve num pedaço da folha uma palavra ou frase do que leva da aula; os bilhetes são lidos em voz alta sem assinatura",TODAS_ETAPAS,["fechar","integrar","acalmar"],["fechamento"],[5,20],"calma",1,["individual","turma"],["autista","mobilidade","timido"])
   ];
 
   const TEMAS_SUGERIDOS = {
@@ -1104,68 +1199,62 @@ if(quizPergunta){
     "Ciências":["ciclo da água","sistema solar","corpo humano","cadeia alimentar"],
     "História":["Brasil Colônia","linha do tempo da República","fontes históricas","Era Vargas"],
     "Geografia":["mapas e localização","regiões do Brasil","clima e tempo","urbanização"],
-    "Arte":["cores e composição","arte com material reciclado","leitura de imagem","música e ritmo"],
+    "Arte":["cores e composição","desenho de observação","leitura de imagem","música e ritmo"],
     "Educação Física":["jogos cooperativos","coordenação motora","esportes coletivos","alongamento e postura"],
     "Inglês":["vocabulário da escola","apresentações pessoais","verbos no presente","cores e números"],
     "Ensino Religioso":["respeito às diferenças","valores e convivência","festas e tradições"],
     "Projeto de Vida":["autoconhecimento","metas e sonhos","trabalho em equipe","organização dos estudos"]
   };
   const PERGUNTAS_DISCIPLINA = {
-    "Matemática": t => ["Desafio rápido: crie um cálculo que use "+t+" e troque com a dupla vizinha para resolver.",
-      "Explique "+t+" para um colega usando um exemplo da vida real (dinheiro, medida, receita).",
-      "Onde "+t+" aparece fora da escola? Dê dois exemplos e justifique."],
-    "História": t => ["Coloque três fatos de "+t+" em ordem e explique o que mudou entre o primeiro e o último.",
-      "Quem ganhava e quem perdia com "+t+"? Defenda com um argumento.",
-      "Se você vivesse na época de "+t+", o que seria diferente no seu dia a dia?"],
+    "Matemática": t => ["Desafio rápido: crie um cálculo que use "+t+" na folha e troque com a dupla vizinha para resolver.",
+      "Explique "+t+" por escrito para um colega usando um exemplo da vida real (dinheiro, medida, receita).",
+      "Onde "+t+" aparece fora da escola? Escreva dois exemplos e justifique."],
+    "História": t => ["Escreva três fatos de "+t+" em ordem e explique o que mudou entre o primeiro e o último.",
+      "Quem ganhava e quem perdia com "+t+"? Defenda com um argumento escrito.",
+      "Se você vivesse na época de "+t+", o que seria diferente no seu dia a dia? Escreva três coisas."],
     "Português": t => ["Reescreva uma frase sobre "+t+" mudando o sentido com uma única palavra.",
-      "Encontre no texto um trecho que prove sua resposta sobre "+t+" e leia em voz alta.",
-      "Crie um título novo para um texto sobre "+t+" e defenda sua escolha."],
-    "Ciências": t => ["Formule uma hipótese sobre "+t+" e diga como testá-la com material da escola.",
-      "Desenhe e rotule o processo de "+t+" em quatro quadros.",
-      "O que aconteceria se uma parte de "+t+" deixasse de existir?"],
-    "Geografia": t => ["Localize "+t+" no mapa e descreva o que existe ao redor.",
+      "Escreva um trecho curto que prove sua resposta sobre "+t+" e sublinhe a parte que prova.",
+      "Crie um título novo para um texto sobre "+t+" e defenda sua escolha em duas linhas."],
+    "Ciências": t => ["Formule uma hipótese sobre "+t+" e escreva como daria para testá-la observando o dia a dia.",
+      "Desenhe e rotule o processo de "+t+" em quatro quadros na folha.",
+      "O que aconteceria se uma parte de "+t+" deixasse de existir? Escreva a cadeia de efeitos."],
+    "Geografia": t => ["Desenhe um croqui simples de "+t+" e escreva o que existe ao redor.",
       "Compare dois lugares ligados a "+t+": o que muda e o que permanece?",
-      "Como "+t+" afeta a vida de quem mora aqui na nossa cidade?"],
-    "Arte": t => ["Observe a imagem/obra ligada a "+t+": que cores e formas chamam atenção primeiro?",
-      "Recrie "+t+" com o material disponível, mudando uma coisa de propósito.",
-      "Que sentimento "+t+" transmite? Mostre onde isso aparece na obra."],
-    "Inglês": t => ["Say three words about "+t+" and use one in a sentence.",
-      "Ask your partner a question about "+t+" in English.",
-      "Describe "+t+" in English without saying the word; your partner guesses."],
-    "Educação Física": t => ["Demonstre o movimento de "+t+" em câmera lenta e depois em velocidade normal.",
-      "Que regra de "+t+" torna o jogo mais justo para todo mundo?",
-      "Crie uma variação de "+t+" que inclua quem não pode correr."],
-    "Ensino Religioso": t => ["Como "+t+" aparece no respeito entre colegas de crenças diferentes?",
-      "Conte uma situação de "+t+" que você já viu na escola ou no bairro."],
+      "Como "+t+" afeta a vida de quem mora aqui na nossa cidade? Escreva um exemplo."],
+    "Arte": t => ["Observe a imagem/obra ligada a "+t+": escreva que cores e formas chamam atenção primeiro.",
+      "Recrie "+t+" desenhando na folha, mudando uma coisa de propósito, e anote o que mudou.",
+      "Que sentimento "+t+" transmite? Escreva onde isso aparece na obra."],
+    "Inglês": t => ["Write three words about "+t+" and use one in a sentence.",
+      "Write a question about "+t+" in English for your partner to answer.",
+      "Describe "+t+" in English without writing the word; your partner guesses."],
+    "Educação Física": t => ["Descreva por escrito, passo a passo, o movimento de "+t+" como se fosse ensinar alguém.",
+      "Que regra de "+t+" torna o jogo mais justo para todo mundo? Escreva e justifique.",
+      "Crie no papel uma variação de "+t+" que inclua quem não pode correr."],
+    "Ensino Religioso": t => ["Como "+t+" aparece no respeito entre colegas de crenças diferentes? Escreva um exemplo.",
+      "Conte por escrito uma situação de "+t+" que você já viu na escola ou no bairro."],
     "Projeto de Vida": t => ["O que "+t+" tem a ver com o seu futuro? Escreva uma meta pequena e possível.",
-      "Quem pode te ajudar com "+t+" e como você pediria essa ajuda?"]
+      "Quem pode te ajudar com "+t+" e como você pediria essa ajuda? Escreva o pedido."]
   };
   const ADAPTACOES = {
-    autista:"Aluno autista: mostre a rotina da dinâmica em 3–4 passos visuais no quadro antes de começar, avise as transições com antecedência (\"faltam 2 minutos\"), ofereça função clara e previsível no grupo e um canto de pausa sem punição se o barulho apertar.",
-    tdah:"TDAH/movimento: quebre a dinâmica em rodadas curtas com micro-pausas de movimento, dê uma função ativa (distribuir cartões, controlar o tempo, registrar no quadro) e instruções uma de cada vez, curtas e visuais.",
-    visao:"Baixa visão: leia em voz alta tudo que estiver escrito, use letras grandes e alto contraste no quadro/cartões, descreva imagens e garanta um colega-parceiro para leitura sem tirar a autonomia.",
-    mobilidade:"Mobilidade reduzida: organize a dinâmica sem deslocamentos obrigatórios (o material circula, não o aluno), garanta espaço de circulação e função equivalente em todas as rodadas.",
-    timido:"Aluno tímido: respostas primeiro por escrito ou em dupla, sem exposição surpresa na frente da turma; convide, nunca obrigue, e valorize a participação pelo nome quando acontecer."
+    autista:"Aluno autista: conte a rotina da dinâmica em 3 passos previsíveis e peça que ele copie os passos no topo da folha; avise as transições com antecedência (\"faltam 2 minutos\"), dê uma função clara e permita uma pausa silenciosa sem punição se o barulho apertar.",
+    tdah:"TDAH/movimento: quebre a dinâmica em rodadas curtas com micro-pausas para levantar e entregar a folha, dê uma função ativa (controlar o tempo, recolher e redistribuir as folhas) e instruções uma de cada vez, curtas e escritas.",
+    visao:"Baixa visão: leia em voz alta tudo que for pedido, peça letras grandes na folha, descreva qualquer desenho ou esquema e garanta um colega-parceiro para leitura sem tirar a autonomia.",
+    mobilidade:"Mobilidade reduzida: a dinâmica acontece sentado — quem circula é a folha, não o aluno; garanta que ele receba e entregue as folhas sem precisar se deslocar e tenha função equivalente em todas as rodadas.",
+    timido:"Aluno tímido: tudo começa por escrito e sem assinatura quando possível; leitura em voz alta só de voluntários, sem exposição surpresa, e valorize a participação pelo nome quando acontecer."
   };
 
   function pontuar(mec, esc, avaliacoes, favoritos){
-    // filtros duros (restrições)
+    // filtros duros: só papel e caneta, uma aula (tempo máx. 50), etapa e competição
     if(esc.semCompeticao && mec.competicao) return -1;
-    if(esc.semSair && mec.saiSala) return -1;
-    if(esc.semPago && mec.materialPago) return -1;
     if(mec.tempo[0] > esc.tempo) return -1;
-    const disponiveis = new Set(esc.materiais);
-    const precisa = mec.materiais.filter(m => m !== "nenhum");
-    if(precisa.length && !precisa.every(m => disponiveis.has(m))) return -1;
     if(!mec.etapas.includes(esc.etapa)) return -1;
     let pontos = 0, maximo = 0;
     const soma = (peso, ok) => { maximo += peso; if(ok) pontos += peso; };
-    soma(26, mec.objetivos.includes(esc.objetivo));
-    soma(14, mec.momentos.includes(esc.momento));
-    soma(14, esc.tempo >= mec.tempo[0] && esc.tempo <= mec.tempo[1]);
-    soma(12, mec.energia === esc.energia);
+    soma(30, mec.objetivos.includes(esc.objetivo));
+    soma(16, mec.momentos.includes(esc.momento));
+    soma(16, esc.tempo >= mec.tempo[0] && esc.tempo <= mec.tempo[1]);
+    soma(14, mec.energia === esc.energia);
     soma(10, mec.barulho <= esc.barulho);
-    soma(10, mec.espacos.includes(esc.espaco));
     soma(8, mec.formatos.includes(esc.formato));
     if(esc.inclusao.length){
       maximo += 6;
@@ -1190,7 +1279,7 @@ if(quizPergunta){
     return [{nome:"Abertura", min:abertura}, {nome:"Instruções e organização", min:instrucoes},
             {nome:"Execução da dinâmica", min:execucao}, {nome:"Fechamento e reflexão", min:fechamento}];
   }
-  window.PCDinamica = {MECANICAS, pontuar, ranking, fases};
+  window.PCDinamica = {MECANICAS, pontuar, ranking, fases, SELO};
 
   const form = $("#dinamica-form");
   if(!form) return;
@@ -1200,6 +1289,20 @@ if(quizPergunta){
   let avaliacoes = lerJSON("pc-dinamica-avaliacoes", {});
   let favoritosDin = lerJSON("pc-dinamica-favoritos", []);
   let atual = null, escolhasAtuais = null;
+
+  // chips selecionáveis ligados aos inputs ocultos (d-etapa, d-tempo, ...)
+  function sincronizaChips(){
+    $$(".din-chip").forEach(chip => {
+      const campo = $("#d-" + chip.dataset.grupo);
+      chip.setAttribute("aria-pressed", campo && campo.value === chip.dataset.valor ? "true" : "false");
+    });
+  }
+  $$(".din-chip").forEach(chip => chip.addEventListener("click", () => {
+    const campo = $("#d-" + chip.dataset.grupo);
+    if(campo) campo.value = chip.dataset.valor;
+    sincronizaChips();
+  }));
+  sincronizaChips();
 
   const disciplinaEl = $("#d-disciplina"), temasEl = $("#d-temas-sugeridos");
   function atualizaTemas(){
@@ -1215,13 +1318,12 @@ if(quizPergunta){
       disciplina: disciplinaEl.value,
       tema: $("#d-tema").value.trim() || "o tema da aula",
       objetivo: $("#d-objetivo").value, momento: $("#d-momento").value,
-      tempo: parseInt($("#d-tempo").value, 10), tamanho: $("#d-tamanho").value,
+      tempo: Math.min(50, parseInt($("#d-tempo").value, 10) || 15),
+      tamanho: $("#d-tamanho").value,
       formato: $("#d-formato").value, energia: $("#d-energia").value,
-      barulho: parseInt($("#d-barulho").value, 10), espaco: $("#d-espaco").value,
-      materiais: $$('input[name="d-material"]:checked').map(i => i.value),
+      barulho: parseInt($("#d-barulho").value, 10),
       inclusao: $$('input[name="d-inclusao"]:checked').map(i => i.value),
-      semSair: $("#d-sem-sair").checked, semCompeticao: $("#d-sem-competicao").checked,
-      semPago: $("#d-sem-pago").checked
+      semCompeticao: $("#d-sem-competicao").checked
     };
   }
   const OBJETIVO_TXT = {introduzir:"introduzir o conteúdo despertando curiosidade",
@@ -1231,18 +1333,19 @@ if(quizPergunta){
     fechar:"fechar a aula com síntese e despedida"};
   const FORMATO_TXT = {individual:"trabalho individual", duplas:"trabalho em duplas",
     grupos:"trabalho em grupos", turma:"turma toda junta"};
+  const ENERGIA_TXT = {calma:"energia calma", moderada:"energia moderada", alta:"energia alta"};
   function organizacao(esc){
     if(esc.formato === "duplas")
       return esc.tamanho === "grande"
-        ? "Duplas com o colega do lado (sem arrastar carteira): turma grande pede organização sem deslocamento. Quem sobrar forma um trio."
-        : "Duplas por proximidade; se sobrar um aluno, forme um trio. Troque as duplas na segunda rodada, se houver.";
+        ? "Duplas com o colega do lado, sem arrastar carteira: turma grande pede organização sem deslocamento — quem circula é a folha. Quem sobrar forma um trio."
+        : "Duplas por proximidade; se sobrar um aluno, forme um trio. A folha troca de mãos entre a dupla, sem ninguém levantar.";
     if(esc.formato === "grupos")
       return esc.tamanho === "grande"
-        ? "Grupos de 5–6 formados por fileiras vizinhas (virar a carteira, sem circular pela sala). Defina papéis: leitor, registrador, porta-voz e controlador do tempo."
-        : "Grupos de 4, misturando níveis. Defina papéis: leitor, registrador, porta-voz e controlador do tempo.";
+        ? "Grupos de 5–6 formados por fileiras vizinhas, sem circular pela sala. Defina papéis: leitor, registrador, porta-voz e controlador do tempo."
+        : "Grupos de 4 por proximidade, misturando níveis. Defina papéis: leitor, registrador, porta-voz e controlador do tempo.";
     if(esc.formato === "individual")
-      return "Cada aluno no seu lugar, com registro próprio; a socialização acontece em voz alta ao final de cada rodada.";
-    return "Turma toda em círculo ou voltada para o quadro, com combinados de fala (um por vez, objeto da palavra se precisar).";
+      return "Cada aluno na sua carteira, com a própria folha; a socialização acontece lendo trechos em voz alta ao final de cada rodada.";
+    return "Turma toda sentada, voltada para você, com combinados de fala (um por vez) e registro na folha de cada um.";
   }
   function montar(esc, item){
     const mec = item.mec, fs = fases(esc.tempo);
@@ -1250,29 +1353,31 @@ if(quizPergunta){
     const nome = mec.nome + ": " + esc.tema;
     const perguntas = (PERGUNTAS_DISCIPLINA[esc.disciplina] || PERGUNTAS_DISCIPLINA["Português"])(esc.tema);
     const passos = [
-      "Prepare o ambiente em 2 minutos: " + (mec.materiais.includes("nenhum")
-        ? "nenhum material necessário — só organize o espaço e o combinados de atenção."
-        : "separe " + mec.materiais.join(" + ") + " e deixe tudo à mão antes de chamar a turma."),
+      "Zero preparação: peça papel e caneta (vale folha do caderno) e o combinado de atenção. Nada para imprimir, nada para montar — comece agora.",
       "Abra (" + fs[0].min + " min): " + (infantil
-        ? "\"Hoje a gente vai brincar de aprender " + esc.tema + ". Quem topa?\" Mostre o que vai acontecer em uma frase simples."
-        : "\"Em " + esc.tempo + " minutos, vocês vão " + OBJETIVO_TXT[esc.objetivo] + " trabalhando " + esc.tema + ". No fim, cada um sai sabendo explicar o essencial.\""),
+        ? "\"Hoje a gente vai brincar de aprender " + esc.tema + " só com papel e caneta. Quem topa?\" Mostre o que vai acontecer em uma frase simples."
+        : "\"Em " + esc.tempo + " minutos, vocês vão " + OBJETIVO_TXT[esc.objetivo] + " trabalhando " + esc.tema + " — só com papel e caneta. No fim, cada um sai sabendo explicar o essencial.\""),
       "Explique as regras (" + fs[1].min + " min): a dinâmica é " + mec.acao + ". " + organizacao(esc) +
         " Combine o sinal de silêncio e o tempo de cada rodada antes de começar.",
-      "Execute (" + fs[2].min + " min): conduza as rodadas usando as perguntas/exemplos abaixo, circule pela sala observando quem travou e faça perguntas de ajuda em vez de dar a resposta." +
-        (mec.competicao ? " Pontuação simples: 1 ponto por acerto/participação completa; empate se resolve com uma pergunta-desafio. Valorize o esforço, não só o placar." : " Sem placar: o critério é todo mundo participar e registrar."),
-      "Feche (" + fs[3].min + " min): peça para 2 ou 3 alunos explicarem " + esc.tema + " com as próprias palavras e aplique o bilhete de saída (abaixo)."
+      "Execute (" + fs[2].min + " min): conduza as rodadas usando as perguntas/exemplos abaixo, circule entre as carteiras observando quem travou e faça perguntas de ajuda em vez de dar a resposta." +
+        (mec.competicao ? " Pontuação simples anotada na folha: 1 ponto por acerto ou participação completa; empate se resolve com uma pergunta-desafio. Valorize o esforço, não só o placar." : " Sem placar: o critério é todo mundo participar e registrar na folha."),
+      "Feche (" + fs[3].min + " min): peça para 2 ou 3 voluntários lerem o que escreveram sobre " + esc.tema + " e aplique o bilhete de saída (abaixo)."
     ];
     const adaptacoes = esc.inclusao.map(i => ADAPTACOES[i]).filter(Boolean);
     const diario = "Dinâmica \"" + nome + "\" (" + esc.disciplina + ", " + esc.ano + ", " + esc.tempo +
-      " min): " + mec.acao + ", em " + FORMATO_TXT[esc.formato] + ", para " + OBJETIVO_TXT[esc.objetivo] +
+      " min, só papel e caneta): " + mec.acao + ", em " + FORMATO_TXT[esc.formato] + ", para " + OBJETIVO_TXT[esc.objetivo] +
       ". Fechamento com reflexão coletiva e bilhete de saída.";
-    return {mec, score:item.score, nome, fases:fs, passos, perguntas, adaptacoes, diario,
+    return {mec, score:item.score, nome, fases:fs, passos, perguntas, adaptacoes, diario, selo:SELO,
+      materiais:"Papel e caneta (ou nada)", preparacao:"Nenhuma — comece agora",
       objetivo:"Ao final, a turma terá trabalhado " + esc.tema + " (" + esc.disciplina + ", " + esc.ano +
-        ") com o objetivo de " + OBJETIVO_TXT[esc.objetivo] + ", em " + FORMATO_TXT[esc.formato] + "."};
+        ") com o objetivo de " + OBJETIVO_TXT[esc.objetivo] + ", em " + FORMATO_TXT[esc.formato] +
+        ", dentro de uma única aula e usando só papel e caneta."};
   }
   function textoPlano(esc, d){
     return ["DINÂMICA: " + d.nome.toUpperCase(),
+      SELO,
       "Combina " + d.score + "% com sua turma · " + esc.disciplina + " · " + esc.ano + " (" + esc.etapa + ") · " + esc.tempo + " min",
+      "Materiais: papel e caneta (ou nada) · Preparação: nenhuma — comece agora",
       "Habilidade BNCC (cole o código oficial que você trabalha): __________",
       "", "OBJETIVO", d.objetivo, "",
       "FASES", d.fases.map(f => "- " + f.nome + ": " + f.min + " min").join("\n"),
@@ -1284,7 +1389,9 @@ if(quizPergunta){
       "", "REGISTRO PARA O DIÁRIO", d.diario].filter(Boolean).join("\n");
   }
   function recomendadas(esc){
-    const posts = window.DINAMICAS_POSTS || [];
+    // só recomenda publicada compatível com a promessa papel e caneta
+    const posts = (window.DINAMICAS_POSTS || [])
+      .filter(p => !/pátio|imprimir|impress|cartas|tampinhas|tabuleiro/i.test(p.titulo + " " + p.resumo));
     return posts.map(p => {
       let s = 0;
       if(p.etapa === esc.etapa) s += 50; else if(p.etapa === "Todos") s += 30;
@@ -1295,20 +1402,30 @@ if(quizPergunta){
   }
   function desenha(esc, d){
     const fav = favoritosDin.includes(d.mec.id);
+    const coresFases = ["#FFC400","#FF8FA3","#1649C8","#159A6C"];
     saida.innerHTML =
-      '<div class="dinamica-cab"><span class="etiqueta" style="background:#FFC400">Combina '+d.score+'% com sua turma</span>'+
+      '<article class="din-resultado-card">'+
+      '<div class="dinamica-cab"><span class="din-selo-grande">✏️ '+SELO+'</span>'+
       '<h3>'+escHtml(d.nome)+'</h3><p>'+escHtml(d.objetivo)+'</p>'+
-      '<div class="plano-tempos">'+d.fases.map(f =>
-        '<span>'+escHtml(f.nome)+' <strong>'+f.min+' min</strong></span>').join("")+'</div></div>'+
+      '<div class="din-score" role="img" aria-label="Combina '+d.score+'% com sua turma">'+
+      '<div class="din-score-topo"><strong>'+d.score+'%</strong><span>combina com sua turma</span></div>'+
+      '<div class="din-score-barra"><i style="width:'+d.score+'%"></i></div></div>'+
+      '<ul class="din-selos din-selos-resultado">'+
+      '<li>🕐 '+esc.tempo+' min · 1 aula</li><li>✏️ Papel e caneta (ou nada)</li>'+
+      '<li>⚡ Preparação: nenhuma</li><li>'+escHtml(ENERGIA_TXT[esc.energia])+'</li>'+
+      '<li>'+escHtml(FORMATO_TXT[esc.formato])+'</li></ul>'+
+      '<div class="din-linha-tempo" aria-label="Linha do tempo das fases">'+
+        d.fases.map((f,i) => '<div class="din-fase" style="flex-grow:'+f.min+';background:'+coresFases[i]+'">'+
+          '<strong>'+f.min+' min</strong><span>'+escHtml(f.nome)+'</span></div>').join("")+'</div></div>'+
       '<h4>Passo a passo</h4><ol class="dinamica-passos">'+
         d.passos.map(p => '<li>'+escHtml(p)+'</li>').join("")+'</ol>'+
-      '<h4>Perguntas e exemplos de '+escHtml(esc.tema)+'</h4><ul>'+
+      '<h4>Perguntas e exemplos de '+escHtml(esc.tema)+'</h4><ul class="din-perguntas">'+
         d.perguntas.map(p => '<li>'+escHtml(p)+'</li>').join("")+'</ul>'+
       '<h4>Variações</h4><ul>'+
-      '<li><strong>Mais fácil:</strong> reduza as rodadas, dê exemplos resolvidos antes e permita consultar o caderno.</li>'+
-      '<li><strong>Mais difícil:</strong> acrescente um desafio final sem consulta e peça justificativa de cada resposta.</li>'+
-      '<li><strong>Sem material:</strong> transforme cartões/registros em fala e quadro — a mecânica continua a mesma.</li>'+
-      '<li><strong>Turma grande (35+):</strong> trabalhe por fileiras, sem deslocamento, com porta-voz por grupo e tempo visível no quadro.</li></ul>'+
+      '<li><strong>Mais fácil:</strong> reduza as rodadas, dê um exemplo resolvido na folha antes e permita consultar o caderno.</li>'+
+      '<li><strong>Mais difícil:</strong> acrescente um desafio final sem consulta e peça justificativa escrita de cada resposta.</li>'+
+      '<li><strong>Turma grande (35+):</strong> trabalhe por fileiras, sem deslocamento — a folha circula, porta-voz por grupo e tempo anunciado em voz alta.</li>'+
+      '<li><strong>Quem termina antes:</strong> vira a folha e escreve uma pergunta-desafio sobre o tema para um colega responder.</li></ul>'+
       (d.adaptacoes.length ? '<h4>Adaptações de inclusão</h4><ul>'+
         d.adaptacoes.map(a => '<li>'+escHtml(a)+'</li>').join("")+'</ul>' : '')+
       '<h4>Fechamento e avaliação rápida</h4><p>Bilhete de saída: cada aluno escreve'+
@@ -1334,7 +1451,8 @@ if(quizPergunta){
       '<div class="plano-cta"><p><strong>Quer dinâmicas e planejamentos prontos para o ano todo?</strong> '+
       'O Pack Professor Cansado tem 3.560 planejamentos BNCC por R$ 37.</p>'+
       '<div class="linha"><a class="btn btn-amarelo" href="https://profcansado.github.io/">Quero o Pack — Kiwify</a>'+
-      '<a class="btn" href="https://pay.hotmart.com/V108846732U?checkoutMode=10">Comprar na Hotmart</a></div></div>';
+      '<a class="btn" href="https://pay.hotmart.com/V108846732U?checkoutMode=10">Comprar na Hotmart</a></div></div>'+
+      '</article>';
     const recs = recomendadas(esc);
     recomendadasEl.innerHTML = recs.length
       ? '<h4 style="margin-top:26px">Dinâmicas já publicadas que combinam</h4><ul class="dinamica-recs">'+
@@ -1430,8 +1548,8 @@ if(quizPergunta){
     escolhasAtuais = esc;
     let rank = ranking(esc, avaliacoes, favoritosDin);
     if(!rank.length){
-      saida.innerHTML = "<p><strong>Nenhuma mecânica passou nos filtros.</strong> " +
-        "Tente liberar um material (papel e lápis resolve a maioria) ou aumentar o tempo.</p>";
+      saida.innerHTML = "<p><strong>Nenhuma mecânica coube nesse tempo.</strong> " +
+        "Tente dar um pouco mais de minutos — a partir de 5 já funciona.</p>";
       recomendadasEl.innerHTML = "";
       return;
     }
@@ -1461,15 +1579,19 @@ if(quizPergunta){
     $("#d-tema").value = sorteia(TEMAS_SUGERIDOS[disciplinaEl.value]);
     $("#d-objetivo").value = sorteia(["introduzir","revisar","fixar","integrar","ativar"]);
     $("#d-momento").value = sorteia(["abertura","desenvolvimento","fechamento"]);
-    $("#d-tempo").value = sorteia(["10","15","20","30"]);
+    $("#d-tempo").value = sorteia(["10","15","20","30","40","50"]);
     $("#d-formato").value = sorteia(["duplas","grupos","turma"]);
     $("#d-energia").value = sorteia(["calma","moderada","alta"]);
+    sincronizaChips();
     gera(false);
   });
   window.PCDinamica.gerarParaTeste = (esc, outra) => {
     const rank = ranking(esc, avaliacoes, favoritosDin);
     return rank.length ? montar(esc, rank[0]) : null;
   };
+  window.PCDinamica.montar = montar;
+  window.PCDinamica.textoPlano = textoPlano;
 })();
+
 
 })();
