@@ -37,6 +37,8 @@
 <p>Ative o microfone e projete: a turma vê o barulho em decibéis, com semáforo automático. <strong>Privacidade:</strong> o som é medido neste aparelho, nada é gravado nem enviado para lugar nenhum. É uma medição <strong>aproximada</strong> para uso em sala — não é instrumento calibrado; ajuste a calibração comparando com um app de decibelímetro, se quiser.</p>
 <div class="db-palco" id="db-palco">
 <div class="db-numero"><span id="db-valor">—</span><small>dB</small></div>
+<p class="db-comparativo" id="db-comparativo">Ative o microfone e descubra: a turma está mais para biblioteca ou para aspirador de pó?</p>
+<p class="db-selo-ouvido" id="db-selo-ouvido" hidden>⚠️ 85 dBA ou mais: aqui já cansa o ouvido — é o limite de exposição de 8 horas do NIOSH.</p>
 <div class="db-barra" role="meter" aria-label="Nível de barulho em decibéis" aria-valuemin="30" aria-valuemax="100" id="db-medidor"><i id="db-barra-preenche"></i></div>
 <div class="db-escala"><span>30</span><span>50</span><span>70</span><span>90+</span></div>
 <div class="db-stats">
@@ -49,6 +51,27 @@
 <span class="luz verm" id="db-luz-vermelho"></span>
 <span class="luz ama" id="db-luz-amarelo"></span>
 <span class="luz verd" id="db-luz-verde"></span>
+</div>
+<div class="db-escala-comp" aria-label="Escala comparativa de decibéis">
+<h3>Para comparar: quanto barulho é isso?</h3>
+<ol class="db-regua">
+<li data-db-faixa="0"><strong>~30 dB</strong><span>Sussurro a 1 m · quarto silencioso</span></li>
+<li data-db-faixa="1"><strong>~40 dB</strong><span>Biblioteca · sala de leitura</span></li>
+<li data-db-faixa="2"><strong>~50 dB</strong><span>Chuva moderada · escritório tranquilo</span></li>
+<li data-db-faixa="3"><strong>~60 dB</strong><span>Conversa normal a 1 m</span></li>
+<li data-db-faixa="4"><strong>~65 dB</strong><span>Conversa animada e risadas</span></li>
+<li data-db-faixa="5"><strong>~70 dB</strong><span>Aspirador de pó · máquina de lavar</span></li>
+<li data-db-faixa="6"><strong>~75 dB</strong><span>Restaurante barulhento · descarga</span></li>
+<li data-db-faixa="7"><strong>~80–85 dB</strong><span>Trânsito pesado · secador de cabelo</span></li>
+<li data-db-faixa="8"><strong>~90 dB</strong><span>Cortador de grama · motocicleta</span></li>
+<li data-db-faixa="9"><strong>~100 dB</strong><span>Show · britadeira a distância · metrô</span></li>
+<li data-db-faixa="10"><strong>~110 dB</strong><span>Motosserra · buzina de perto</span></li>
+<li data-db-faixa="11"><strong>~120 dB</strong><span>Sirene de perto · trovão · avião a 300 m</span></li>
+<li data-db-faixa="12"><strong>~130 dB</strong><span>Turbina de avião a 30 m · limiar da dor</span></li>
+<li data-db-faixa="13"><strong>~140 dB</strong><span>Jato decolando de perto · fogos de perto</span></li>
+</ol>
+<p class="db-nota-escala">A escala é logarítmica: <strong>+10 dB ≈ o dobro do barulho percebido</strong> — sair de 60 para 70 dB não é “um pouquinho mais”, é o dobro.</p>
+<p class="db-fonte">Valores típicos em dBA publicados por CDC/NIOSH e OMS; o barulho real varia com a distância e o ambiente. Fonte: <a href="https://www.cdc.gov/niosh/noise/about/noise.html" rel="noopener" target="_blank">CDC/NIOSH — Noise-Induced Hearing Loss</a>.</p>
 </div>
 </div>
 <div class="linha" style="margin-top:16px">
@@ -70,7 +93,7 @@
 <p style="font-size:14px">Faixas padrão: até 55 dB tranquilo 🟢 · 55–70 atenção 🟡 · acima de 70 barulho 🔴. Ajuste para a sua sala: os limites e a calibração ficam salvos neste aparelho.</p>
 </section>
 
-<section class="ferr" aria-label="Cronômetro visual">
+<section class="ferr" id="cronometro" aria-label="Cronômetro visual">
 <h2>⏱ Cronômetro da atividade</h2>
 <p>Marque o tempo da dinâmica e projete. A barra encolhe e fica vermelha no fim — a turma se organiza sozinha.</p>
 <div class="timer-num" id="timer-num">05:00</div>
@@ -88,7 +111,7 @@
 <button class="chip" data-min="25" type="button">25 min</button>
 </div></section>
 
-<section class="ferr" aria-label="Sorteador de nomes">
+<section class="ferr" id="sorteador" aria-label="Sorteador de nomes">
 <h2>🎯 Sorteador de nomes</h2>
 <p>Cole a lista da turma (um nome por linha). Sorteia <strong>sem repetir</strong> até acabar a fila — ninguém escapa, ninguém repete.</p>
 <textarea id="nomes-lista" rows="6" placeholder="Ana&#10;Bruno&#10;Carla&#10;Diego…"></textarea>
@@ -100,14 +123,14 @@
 <p id="nomes-info" style="margin-top:12px;font-weight:600"></p>
 </section>
 
-<section class="ferr" aria-label="Dado virtual">
+<section class="ferr" id="dado-virtual" aria-label="Dado virtual">
 <h2>🎲 Dado virtual</h2>
 <p>Para jogos de tabuleiro, trilha das palavras, corrida dos cálculos. Toque no dado para rolar.</p>
 <div class="dado" id="dado" role="button" tabindex="0" aria-label="Dado virtual, toque para rolar">6</div>
 <div class="linha" style="justify-content:center"><button class="btn btn-azul" id="rolar-dado" type="button">Rolar o dado</button></div>
 </section>
 
-<section class="ferr" aria-label="Semáforo da turma">
+<section class="ferr" id="semaforo" aria-label="Semáforo da turma">
 <h2>🚦 Semáforo da turma</h2>
 <p>Combine com a turma e toque na cor: abre em tela cheia para todo mundo ver. Toque na tela para sair.</p>
 <div class="semaforo">
@@ -117,7 +140,7 @@
 </div>
 <p style="margin-top:12px"><strong>Vermelho</strong> silêncio e atenção · <strong>Amarelo</strong> voz baixinha · <strong>Verde</strong> pode conversar.</p>
 </section>
-<section class="ferr larga" aria-label="Formador de grupos">
+<section class="ferr larga" id="grupos" aria-label="Formador de grupos">
 <h2>👥 Formador de grupos</h2>
 <p>Cole os nomes da turma, escolha quantos grupos (ou o tamanho de cada um) e embaralhe equilibrado — os grupos saem com tamanhos iguais ou diferindo de um.</p>
 <textarea id="grupos-nomes" rows="5" placeholder="Um nome por linha…"></textarea>
@@ -130,7 +153,7 @@
 <div id="grupos-saida" class="grupos-saida" aria-live="polite"></div>
 </section>
 
-<section class="ferr" aria-label="Calculadora de média">
+<section class="ferr" id="media" aria-label="Calculadora de média">
 <h2>🧮 Calculadora de média</h2>
 <p>Notas com pesos diferentes e a pergunta que todo aluno faz: "quanto falta para passar?"</p>
 <div id="media-linhas"></div>
@@ -142,7 +165,7 @@
 <p id="media-falta" style="font-weight:600"></p>
 </section>
 
-<section class="ferr" aria-label="Roleta de temas e perguntas">
+<section class="ferr" id="roleta" aria-label="Roleta de temas e perguntas">
 <h2>🎡 Roleta de temas</h2>
 <p>Tema de redação ou pergunta disparadora para abrir a aula, sorteado na hora.</p>
 <div class="sorteado" id="roleta-saida" style="font-size:24px;min-height:72px" aria-live="polite">Gire a roleta</div>
@@ -152,7 +175,7 @@
 </div>
 </section>
 
-<section class="ferr" aria-label="Checklist de planejamento semanal">
+<section class="ferr" id="checklist" aria-label="Checklist de planejamento semanal">
 <h2>✅ Checklist da semana</h2>
 <p>O básico do planejamento, marcado e salvo neste aparelho. Barra cheia = domingo livre.</p>
 <div class="quiz-progresso"><i id="check-barra"></i></div>
