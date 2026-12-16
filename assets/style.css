@@ -892,9 +892,9 @@ html[data-tema="escuro"] .icone-app{box-shadow:7px 7px 0 #000}
 .logo{display:flex;align-items:center;gap:11px;flex:none;font-size:21px;line-height:1}
 .logo-marca{width:40px;height:40px;flex:none;border:var(--borda);border-radius:12px;box-shadow:3px 3px 0 var(--tinta)}
 .logo .l2{color:var(--azul)}
-nav.menu{display:flex;flex:1;justify-content:center;gap:4px;margin:0}
-nav.menu a{display:flex;align-items:center;gap:8px;background:none;border:none;box-shadow:none;
-  border-radius:14px;padding:9px 13px;font-size:15px;color:var(--tinta)}
+nav.menu{display:flex;flex:1;flex-wrap:nowrap;min-width:0;justify-content:center;gap:4px;margin:0}
+nav.menu a{display:flex;flex:none;align-items:center;gap:8px;background:none;border:none;box-shadow:none;
+  border-radius:14px;padding:9px 13px;font-size:15px;color:var(--tinta);white-space:nowrap}
 nav.menu a .ic{width:21px;height:21px;color:var(--cor)}
 nav.menu a:hover{background:#fff;transform:none;box-shadow:inset 0 0 0 2.5px var(--tinta)}
 nav.menu a.ativo{background:var(--tinta);color:var(--creme)}
@@ -915,7 +915,7 @@ nav.menu a.ativo .ic{color:var(--amarelo)}
 .menu-painel-in{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:28px}
 .menu-painel .menu-grupo+.menu-grupo{margin-top:0}
 .menu-links{grid-template-columns:repeat(2,1fr)}
-@media(max-width:1020px){nav.menu a span{display:none}nav.menu a{padding:10px 12px}}
+@media(max-width:1180px){.header-in{gap:14px}nav.menu a span{display:none}nav.menu a{padding:10px 12px}}
 @media(max-width:860px){
   .header-in{gap:9px;padding:9px 14px}
   nav.menu{display:none}
