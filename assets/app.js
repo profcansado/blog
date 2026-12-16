@@ -506,42 +506,6 @@ if(contadores.length){
   }), {threshold:.4});
   contadores.forEach(c => io.observe(c));
 }
-/* ---------- painel vivo: sugestão do momento + curiosidades ---------- */
-(function(){
-  const textoEl = $("#momento-texto"), linkEl = $("#momento-link");
-  if(textoEl && linkEl){
-    const agora = new Date(), dia = agora.getDay(), hora = agora.getHours();
-    const S = (texto, rotulo, href) => ({texto, rotulo, href});
-    let s;
-    if(dia === 0 && hora >= 16) s = S("Domingo à noite não precisa virar plantão de planejamento: monte a semana em 20 minutos e feche o caderno.", "Planejar a semana em 20 min", "artigos/planeje-a-semana-em-20-minutos.html");
-    else if(dia === 0) s = S("Domingo é dia de recarregar: uma leitura curta da seção Leitura, sem compromisso com a segunda.", "Ler um texto curto", "leitura.html");
-    else if(dia === 1 && hora < 12) s = S("Segunda de manhã pede abertura rápida: gere uma dinâmica de papel e caneta para acordar a turma sem preparar nada.", "Dinâmica de abertura", "dinamica.html");
-    else if(dia === 6) s = S("Sábado, professor: nada de corrigir prova hoje. Que tal o quiz rápido ou uma leitura leve?", "Fazer o quiz do professor", "quiz.html");
-    else if(dia === 5 && hora >= 12) s = S("Sexta à tarde: feche a semana com uma dinâmica leve e deixe a correção para segunda — sábado não é dia de corrigir prova.", "Fechamento leve de sexta", "dinamica.html");
-    else if(dia === 4 && hora >= 16) s = S("Quinta no fim do dia é a hora de montar o Kit da Semana e entrar na sexta com tudo escolhido.", "Montar o Kit da Semana", "kit.html");
-    else if(hora >= 20) s = S("Já é noite: em vez de planejar do zero, gere a dinâmica de amanhã em um minuto e vá viver sua vida.", "Gerar a dinâmica de amanhã", "dinamica.html");
-    else if(hora < 12) s = S("Bom dia! Antes da primeira aula, uma dinâmica rápida de abertura muda o clima da turma inteira.", "Dinâmica rápida de abertura", "dinamica.html");
-    else if(hora >= 17) s = S("Fim de tarde: o medidor de barulho projetado na parede faz a turma se autorregular sem você gritar.", "Abrir o medidor de barulho", "ferramentas.html#medidor-decibeis");
-    else s = S("No meio do dia, uma leitura de poucos minutos rende ideia para a próxima aula — a seção Leitura tem textos curtos por tema.", "Ler algo rápido", "leitura.html");
-    textoEl.textContent = s.texto;
-    linkEl.textContent = s.rotulo;
-    linkEl.href = s.href;
-  }
-  const itens = $$("#curiosidades .curiosidade");
-  if(itens.length > 1){
-    let atual = 0, timer = null;
-    const mostra = i => {
-      atual = (i + itens.length) % itens.length;
-      itens.forEach((li, j) => li.classList.toggle("ativa", j === atual));
-    };
-    const gira = () => { if(!reduzMovimento) timer = setInterval(() => mostra(atual + 1), 7000); };
-    const para = () => { if(timer) clearInterval(timer); timer = null; };
-    const ant = $("#curiosidade-anterior"), prox = $("#curiosidade-proxima");
-    if(ant) ant.addEventListener("click", () => { para(); mostra(atual - 1); gira(); });
-    if(prox) prox.addEventListener("click", () => { para(); mostra(atual + 1); gira(); });
-    gira();
-  }
-})();
 const destaqueDia = $("#artigo-do-dia");
 if(destaqueDia && window.TODOS_POSTS && window.TODOS_POSTS.length){
   const hoje = new Date();
