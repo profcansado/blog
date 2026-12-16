@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PL 6023 explicado: o fim do sábado letivo, sem fake news — Professor Cansado</title>
 <meta name="description" content="O que o projeto realmente diz, o que ele não diz, e o que ainda falta para virar lei.">
-
+<link rel="canonical" href="https://profcansado.github.io/blog/artigos/pl-6023-fim-do-sabado-letivo.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -18,12 +18,19 @@
 <script>try{if(localStorage.getItem("pc-tema")==="escuro")document.documentElement.dataset.tema="escuro"}catch(e){}</script>
 </head>
 <body>
-<header class="site"><div class="header-in">
+<header class="site" id="topo-site"><div class="header-in">
 <a class="logo" href="../index.html">Professor<br><span class="l2">Cansado</span>
 <small>Dinâmicas · BNCC · Escola pública</small></a>
-<nav class="menu" aria-label="Seções do blog"><a href="../index.html" class="">Início</a><a href="../dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="../planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="../noticias-da-educacao.html" class="ativo">Notícias da Educação</a><a href="../dicas-de-aula.html" class="">Dicas de Aula</a><a href="../escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a><a href="../dinamica.html" class="">✨ Gerador de Dinâmica</a><a href="../leitura.html" class="">📚 Leitura</a><a href="../ferramentas.html" class="">Ferramentas da Sala</a><a href="../quiz.html" class="">Quiz</a><a href="../kit.html" class="">🧺 Kit da Semana</a><a href="../favoritos.html" class=" fav">★ Favoritos</a></nav>
+<nav class="menu" aria-label="Seções do blog"><a href="../index.html" class="">Início</a><a href="../dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="../planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="../noticias-da-educacao.html" class="ativo" aria-current="page">Notícias da Educação</a><a href="../dicas-de-aula.html" class="">Dicas de Aula</a><a href="../escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a><a href="../dinamica.html" class="">✨ Gerador de Dinâmica</a><a href="../leitura.html" class="">📚 Leitura</a><a href="../ferramentas.html" class="">Ferramentas da Sala</a><a href="../quiz.html" class="">Quiz</a><a href="../kit.html" class="">🧺 Kit da Semana</a><a href="../favoritos.html" class=" fav">★ Favoritos</a></nav>
+<button class="btn-menu" id="abrir-menu" type="button" aria-expanded="false" aria-controls="painel-menu" aria-label="Abrir menu">
+<span></span><span></span><span></span></button>
 <button class="btn-tema" id="alternar-tema" type="button" aria-label="Alternar modo escuro" title="Modo escuro">🌙</button>
-</div></header>
+</div>
+<nav class="menu-painel" id="painel-menu" aria-label="Menu principal" hidden>
+<div class="menu-grupo"><h2>Seções do blog</h2><div class="menu-links"><a href="../index.html" class="">Início</a><a href="../dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="../planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="../noticias-da-educacao.html" class="ativo" aria-current="page">Notícias da Educação</a><a href="../dicas-de-aula.html" class="">Dicas de Aula</a><a href="../escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a></div></div>
+<div class="menu-grupo"><h2>Ferramentas e acervo</h2><div class="menu-links"><a href="../dinamica.html" class="">✨ Gerador de Dinâmica</a><a href="../leitura.html" class="">📚 Leitura</a><a href="../ferramentas.html" class="">Ferramentas da Sala</a><a href="../quiz.html" class="">Quiz</a><a href="../kit.html" class="">🧺 Kit da Semana</a><a href="../favoritos.html" class=" fav">★ Favoritos</a></div></div>
+</nav></header>
+<div class="menu-fundo" id="menu-fundo" hidden></div>
 <div class="marquee" aria-hidden="true"><div class="trilho"><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span></div></div>
 
 <div class="progresso" id="progresso-leitura"></div>
@@ -58,6 +65,7 @@
 <p><strong>4. Festas e feiras de sábado continuam permitidas.</strong></p>
 <p>Com participação voluntária do professor. A festa junina, a feira de ciências, o evento da escola — tudo isso continua podendo acontecer no sábado, sem obrigar ninguém.</p>
 <h2>O que NÃO está no projeto</h2>
+<p>É esse tipo de tempo que o <a href="https://profcansado.github.io/">App Professor Cansado</a> devolve: aula pronta para buscar, adaptar e dar — sem transformar o domingo em dia de planejamento.</p>
 <p>A volta aos 180 dias letivos é outra defesa, outra pauta. Não está neste PL.</p>
 <p>Os 180 dias seriam menos dias letivos e 20 dias a mais para planejar, estudar e descansar — mas isso ainda precisa ser conquistado à parte. Misturar as duas pautas enfraquece as duas: o PL 6023 trata do sábado; os 180 dias são um movimento maior, que continua.</p>
 <p>Se alguém disser que o PL 6023 já reduz os dias letivos para 180, está errado. E se disser que o PL acaba com a carga horária, também está errado.</p>
@@ -128,7 +136,17 @@
 </article>
 <section class="relacionados">
 <div class="secao-cab"><span class="ponto" style="background:#E63B2E"></span><h2>Continue lendo</h2></div>
-<div class="grade"><article class="card" data-busca="O que é a CAPES e o que ela tem a ver com você, professor da escola pública A CAPES não é só coisa de universidade: ela forma professor, financia mestrado profissional e toca programas que chegam na sua sala de aula. Entenda sem juridiquês. Notícias da Educação Todos educação escola pública" data-secao="noticias-da-educacao"
+<div class="grade"><article class="card" data-busca="Lei 11.738/2008: o piso do professor e o terço da jornada que quase ninguém vê A Lei do Piso não fala só de salário. Ela reconhece, no papel, que planejar, corrigir e estudar fazem parte da jornada — e que domingo não é hora-atividade. Notícias da Educação Todos educação escola pública" data-secao="noticias-da-educacao"
+ data-etapa="Todos" data-tempo="6">
+<a class="capa" href="../artigos/lei-11738-piso-salarial-hora-atividade-professor.html" aria-label="Lei 11.738/2008: o piso do professor e o terço da jornada que quase ninguém vê"><svg viewBox="0 0 800 450" role="img" aria-label="Capa: Lei 11.738/2008: o piso do professor e o terço da jornada que quase ninguém vê" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#FFF6E9"/><circle cx="660" cy="90" r="150" fill="#E63B2E"/><path d="M520 450 A150 150 0 0 1 820 450 Z" fill="#1649C8"/><rect x="56" y="52" width="86" height="86" rx="18" fill="#FFC400" transform="rotate(-8 99 95)"/><circle cx="720" cy="330" r="34" fill="#FFC400"/><rect x="0" y="408" width="800" height="42" fill="#E63B2E"/><rect x="56" y="127" width="280" height="36" rx="18" fill="#E63B2E"/><text x="74" y="151" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="19" fill="#FFFFFF">NOTÍCIAS DA EDUCAÇÃO</text><text x="56" y="225" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="54" fill="#17203A" letter-spacing="-1">O PISO E O TERÇO</text></svg></a>
+<div class="corpo">
+<span class="etiqueta" style="background:#E63B2E;color:#fff">Notícias da Educação</span>
+<h3><a href="../artigos/lei-11738-piso-salarial-hora-atividade-professor.html">Lei 11.738/2008: o piso do professor e o terço da jornada que quase ninguém vê</a></h3>
+<p>A Lei do Piso não fala só de salário. Ela reconhece, no papel, que planejar, corrigir e estudar fazem parte da jornada — e que domingo não é hora-atividade.</p>
+<div class="tags"><button class="tag" type="button" data-tag="educação">#educação</button><button class="tag" type="button" data-tag="escola pública">#escola pública</button></div>
+<div class="meta"><span>15/12/2026</span><span>Todos</span><span>⏱ 6 min</span></div>
+
+</div></article><article class="card" data-busca="O que é a CAPES e o que ela tem a ver com você, professor da escola pública A CAPES não é só coisa de universidade: ela forma professor, financia mestrado profissional e toca programas que chegam na sua sala de aula. Entenda sem juridiquês. Notícias da Educação Todos educação escola pública" data-secao="noticias-da-educacao"
  data-etapa="Todos" data-tempo="10">
 <a class="capa" href="../artigos/o-que-e-a-capes.html" aria-label="O que é a CAPES e o que ela tem a ver com você, professor da escola pública"><svg viewBox="0 0 800 450" role="img" aria-label="Capa: O que é a CAPES e o que ela tem a ver com você, professor da escola pública" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#FFF6E9"/><circle cx="660" cy="90" r="150" fill="#E63B2E"/><path d="M520 450 A150 150 0 0 1 820 450 Z" fill="#1649C8"/><rect x="56" y="52" width="86" height="86" rx="18" fill="#1649C8" transform="rotate(-8 99 95)"/><circle cx="720" cy="330" r="34" fill="#1649C8"/><rect x="0" y="408" width="800" height="42" fill="#E63B2E"/><rect x="56" y="127" width="280" height="36" rx="18" fill="#E63B2E"/><text x="74" y="151" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="19" fill="#FFFFFF">NOTÍCIAS DA EDUCAÇÃO</text><text x="56" y="225" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="54" fill="#17203A" letter-spacing="-1">O QUE É A CAPES</text></svg></a>
 <div class="corpo">
@@ -147,16 +165,6 @@
 <p>CNPq aparece em toda notícia sobre ciência no Brasil. O que ele faz, de onde vem o dinheiro e por que a escola pública tem a ver com isso.</p>
 <div class="tags"><button class="tag" type="button" data-tag="educação">#educação</button><button class="tag" type="button" data-tag="escola pública">#escola pública</button></div>
 <div class="meta"><span>12/12/2026</span><span>Todos</span><span>⏱ 10 min</span></div>
-
-</div></article><article class="card" data-busca="Movimento pelos 180 dias letivos: o que é e por que importa São 200 dias letivos. E o professor? 20 dias a mais para planejar, estudar e cuidar de quem ensina — sem tirar uma hora dos estudantes. Notícias da Educação Todos educação escola pública" data-secao="noticias-da-educacao"
- data-etapa="Todos" data-tempo="10">
-<a class="capa" href="../artigos/movimento-180-dias-letivos.html" aria-label="Movimento pelos 180 dias letivos: o que é e por que importa"><svg viewBox="0 0 800 450" role="img" aria-label="Capa: Movimento pelos 180 dias letivos: o que é e por que importa" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#FFF6E9"/><circle cx="660" cy="90" r="150" fill="#E63B2E"/><path d="M520 450 A150 150 0 0 1 820 450 Z" fill="#1649C8"/><rect x="56" y="52" width="86" height="86" rx="18" fill="#FFC400" transform="rotate(-8 99 95)"/><circle cx="720" cy="330" r="34" fill="#FF8FA3"/><rect x="0" y="408" width="800" height="42" fill="#E63B2E"/><rect x="56" y="127" width="280" height="36" rx="18" fill="#E63B2E"/><text x="74" y="151" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="19" fill="#FFFFFF">NOTÍCIAS DA EDUCAÇÃO</text><text x="56" y="225" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="54" fill="#17203A" letter-spacing="-1">180 DIAS LETIVOS</text></svg></a>
-<div class="corpo">
-<span class="etiqueta" style="background:#E63B2E;color:#fff">Notícias da Educação</span>
-<h3><a href="../artigos/movimento-180-dias-letivos.html">Movimento pelos 180 dias letivos: o que é e por que importa</a></h3>
-<p>São 200 dias letivos. E o professor? 20 dias a mais para planejar, estudar e cuidar de quem ensina — sem tirar uma hora dos estudantes.</p>
-<div class="tags"><button class="tag" type="button" data-tag="educação">#educação</button><button class="tag" type="button" data-tag="escola pública">#escola pública</button></div>
-<div class="meta"><span>10/12/2026</span><span>Todos</span><span>⏱ 10 min</span></div>
 
 </div></article></div>
 </section>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rotina da sala de aula: como organizar o dia sem correria — Professor Cansado</title>
 <meta name="description" content="Acolhimento, transições e fechamento: três momentos que mudam o ritmo do dia letivo — e cabem na sua rotina de amanhã.">
-
+<link rel="canonical" href="https://profcansado.github.io/blog/artigos/rotina-da-sala-de-aula-sem-correria.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -18,12 +18,19 @@
 <script>try{if(localStorage.getItem("pc-tema")==="escuro")document.documentElement.dataset.tema="escuro"}catch(e){}</script>
 </head>
 <body>
-<header class="site"><div class="header-in">
+<header class="site" id="topo-site"><div class="header-in">
 <a class="logo" href="../index.html">Professor<br><span class="l2">Cansado</span>
 <small>Dinâmicas · BNCC · Escola pública</small></a>
-<nav class="menu" aria-label="Seções do blog"><a href="../index.html" class="">Início</a><a href="../dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="../planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="../noticias-da-educacao.html" class="">Notícias da Educação</a><a href="../dicas-de-aula.html" class="ativo">Dicas de Aula</a><a href="../escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a><a href="../dinamica.html" class="">✨ Gerador de Dinâmica</a><a href="../leitura.html" class="">📚 Leitura</a><a href="../ferramentas.html" class="">Ferramentas da Sala</a><a href="../quiz.html" class="">Quiz</a><a href="../kit.html" class="">🧺 Kit da Semana</a><a href="../favoritos.html" class=" fav">★ Favoritos</a></nav>
+<nav class="menu" aria-label="Seções do blog"><a href="../index.html" class="">Início</a><a href="../dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="../planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="../noticias-da-educacao.html" class="">Notícias da Educação</a><a href="../dicas-de-aula.html" class="ativo" aria-current="page">Dicas de Aula</a><a href="../escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a><a href="../dinamica.html" class="">✨ Gerador de Dinâmica</a><a href="../leitura.html" class="">📚 Leitura</a><a href="../ferramentas.html" class="">Ferramentas da Sala</a><a href="../quiz.html" class="">Quiz</a><a href="../kit.html" class="">🧺 Kit da Semana</a><a href="../favoritos.html" class=" fav">★ Favoritos</a></nav>
+<button class="btn-menu" id="abrir-menu" type="button" aria-expanded="false" aria-controls="painel-menu" aria-label="Abrir menu">
+<span></span><span></span><span></span></button>
 <button class="btn-tema" id="alternar-tema" type="button" aria-label="Alternar modo escuro" title="Modo escuro">🌙</button>
-</div></header>
+</div>
+<nav class="menu-painel" id="painel-menu" aria-label="Menu principal" hidden>
+<div class="menu-grupo"><h2>Seções do blog</h2><div class="menu-links"><a href="../index.html" class="">Início</a><a href="../dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="../planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="../noticias-da-educacao.html" class="">Notícias da Educação</a><a href="../dicas-de-aula.html" class="ativo" aria-current="page">Dicas de Aula</a><a href="../escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a></div></div>
+<div class="menu-grupo"><h2>Ferramentas e acervo</h2><div class="menu-links"><a href="../dinamica.html" class="">✨ Gerador de Dinâmica</a><a href="../leitura.html" class="">📚 Leitura</a><a href="../ferramentas.html" class="">Ferramentas da Sala</a><a href="../quiz.html" class="">Quiz</a><a href="../kit.html" class="">🧺 Kit da Semana</a><a href="../favoritos.html" class=" fav">★ Favoritos</a></div></div>
+</nav></header>
+<div class="menu-fundo" id="menu-fundo" hidden></div>
 <div class="marquee" aria-hidden="true"><div class="trilho"><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span></div></div>
 
 <div class="progresso" id="progresso-leitura"></div>
@@ -57,8 +64,9 @@
 <h2>Transições: o ponto onde o dia desanda — ou se organiza</h2>
 <p>Pergunte a qualquer professor onde a aula vira bagunça e a resposta é quase sempre a mesma: na troca de atividade. Terminar uma coisa e começar outra é o momento de maior dispersão. E é justamente o momento que quase ninguém planeja.</p>
 <p>A regra é simples: transição também se ensina. Avise antes de terminar — &quot;faltam dois minutos, terminem a frase&quot; — e dê um sinal claro de mudança: uma palma, um sino, uma frase fixa. Depois, diga o que vem agora e o que cada um precisa ter na mão.</p>
+<p>É esse tipo de tempo que o <a href="https://profcansado.github.io/">App Professor Cansado</a> devolve: aula pronta para buscar, adaptar e dar — sem transformar o domingo em dia de planejamento.</p>
 <p>No começo, ensinar a transição leva tempo. Em duas semanas, leva segundos — e sem aquele vazio de cinco minutos em que a turma se perde, você recupera quase uma aula por semana.</p>
-<p>![Rotina visual na sala de aula](ilustracoes/01-interna.webp)</p>
+<p><img src="ilustracoes/01-interna.webp" alt="Rotina visual na sala de aula" loading="lazy" style="display:block;width:100%;max-width:560px;height:auto;margin:18px auto;border:3px solid #17203A;border-radius:16px;box-shadow:6px 6px 0 #17203A"></p>
 <h2>Fechamento: terminar bem é tão importante quanto começar bem</h2>
 <p>Muita aula termina no susto: o sinal toca, o professor fala rápido o dever de casa por cima do barulho e os alunos saem sem saber o que aprenderam. O fechamento é o que transforma uma sequência de atividades numa aula que fica na memória.</p>
 <p>Reserve os últimos cinco minutos. Pergunte: &quot;o que a gente aprendeu hoje?&quot; — e deixe que eles respondam. Anuncie o que vem amanhã, em uma frase, e despeça-se. Parece pouco, mas é no fechamento que o aluno organiza o que viveu — e é quando você percebe se a aula funcionou ou precisa de retomada.</p>
@@ -145,15 +153,15 @@
 <div class="tags"><button class="tag" type="button" data-tag="dica de aula">#dica de aula</button><button class="tag" type="button" data-tag="rotina">#rotina</button></div>
 <div class="meta"><span>09/12/2026</span><span>Todos</span><span>⏱ 15 min</span></div>
 
-</div></article><article class="card" data-busca="Fim do ano letivo: checklist do professor para fechar diário, notas e conselho de classe Dezembro cobra tudo ao mesmo tempo: diário, notas, recuperação, conselho de classe e família ligando. Um checklist em ordem de prioridade para fechar o ano sem retrabalho — e sem descobrir pendência na véspera do conselho. Planejamentos e BNCC Todos planejamento BNCC" data-secao="planejamentos-e-bncc"
- data-etapa="Todos" data-tempo="10">
-<a class="capa" href="../artigos/fim-do-ano-letivo-checklist-professor.html" aria-label="Fim do ano letivo: checklist do professor para fechar diário, notas e conselho de classe"><svg viewBox="0 0 800 450" role="img" aria-label="Capa: Fim do ano letivo: checklist do professor para fechar diário, notas e conselho de classe" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#FFF6E9"/><circle cx="660" cy="90" r="150" fill="#1649C8"/><path d="M520 450 A150 150 0 0 1 820 450 Z" fill="#159A6C"/><rect x="56" y="52" width="86" height="86" rx="18" fill="#FFC400" transform="rotate(-8 99 95)"/><circle cx="720" cy="330" r="34" fill="#E63B2E"/><rect x="0" y="408" width="800" height="42" fill="#1649C8"/><rect x="56" y="117" width="280" height="36" rx="18" fill="#1649C8"/><text x="74" y="141" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="19" fill="#FFFFFF">PLANEJAMENTOS E BNCC</text><text x="56" y="225" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="64" fill="#17203A" letter-spacing="-1">FECHAR O ANO</text></svg></a>
+</div></article><article class="card" data-busca="Lei 11.738/2008: o piso do professor e o terço da jornada que quase ninguém vê A Lei do Piso não fala só de salário. Ela reconhece, no papel, que planejar, corrigir e estudar fazem parte da jornada — e que domingo não é hora-atividade. Notícias da Educação Todos educação escola pública" data-secao="noticias-da-educacao"
+ data-etapa="Todos" data-tempo="6">
+<a class="capa" href="../artigos/lei-11738-piso-salarial-hora-atividade-professor.html" aria-label="Lei 11.738/2008: o piso do professor e o terço da jornada que quase ninguém vê"><svg viewBox="0 0 800 450" role="img" aria-label="Capa: Lei 11.738/2008: o piso do professor e o terço da jornada que quase ninguém vê" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#FFF6E9"/><circle cx="660" cy="90" r="150" fill="#E63B2E"/><path d="M520 450 A150 150 0 0 1 820 450 Z" fill="#1649C8"/><rect x="56" y="52" width="86" height="86" rx="18" fill="#FFC400" transform="rotate(-8 99 95)"/><circle cx="720" cy="330" r="34" fill="#FFC400"/><rect x="0" y="408" width="800" height="42" fill="#E63B2E"/><rect x="56" y="127" width="280" height="36" rx="18" fill="#E63B2E"/><text x="74" y="151" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="19" fill="#FFFFFF">NOTÍCIAS DA EDUCAÇÃO</text><text x="56" y="225" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="54" fill="#17203A" letter-spacing="-1">O PISO E O TERÇO</text></svg></a>
 <div class="corpo">
-<span class="etiqueta" style="background:#1649C8;color:#fff">Planejamentos e BNCC</span>
-<h3><a href="../artigos/fim-do-ano-letivo-checklist-professor.html">Fim do ano letivo: checklist do professor para fechar diário, notas e conselho de classe</a></h3>
-<p>Dezembro cobra tudo ao mesmo tempo: diário, notas, recuperação, conselho de classe e família ligando. Um checklist em ordem de prioridade para fechar o ano sem retrabalho — e sem descobrir pendência na véspera do conselho.</p>
-<div class="tags"><button class="tag" type="button" data-tag="planejamento">#planejamento</button><button class="tag" type="button" data-tag="BNCC">#BNCC</button></div>
-<div class="meta"><span>14/12/2026</span><span>Todos</span><span>⏱ 10 min</span></div>
+<span class="etiqueta" style="background:#E63B2E;color:#fff">Notícias da Educação</span>
+<h3><a href="../artigos/lei-11738-piso-salarial-hora-atividade-professor.html">Lei 11.738/2008: o piso do professor e o terço da jornada que quase ninguém vê</a></h3>
+<p>A Lei do Piso não fala só de salário. Ela reconhece, no papel, que planejar, corrigir e estudar fazem parte da jornada — e que domingo não é hora-atividade.</p>
+<div class="tags"><button class="tag" type="button" data-tag="educação">#educação</button><button class="tag" type="button" data-tag="escola pública">#escola pública</button></div>
+<div class="meta"><span>15/12/2026</span><span>Todos</span><span>⏱ 6 min</span></div>
 
 </div></article></div>
 </section>
