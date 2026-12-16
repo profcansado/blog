@@ -75,15 +75,18 @@ const norm=s=>(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,
     if(primeiro)primeiro.focus({preventScroll:true});
   }
   btn.addEventListener("click",()=>aberto?fecha(true):abre());
+  const btnBusca=$("#abrir-busca");
+  if(btnBusca)btnBusca.addEventListener("click",e=>{
+    const campo=$("#busca");
+    if(campo){e.preventDefault();campo.scrollIntoView({behavior:"smooth",block:"center"});
+      setTimeout(()=>campo.focus({preventScroll:true}),350);}
+  });
   fundo.addEventListener("click",()=>fecha(true));
   $$("a",painel).forEach(a=>a.addEventListener("click",()=>fecha(false)));
   addEventListener("keydown",e=>{
     if(e.key==="Escape"&&aberto)fecha(true);
   });
-  /* fecha se a tela crescer para desktop com o painel aberto */
-  const mq=matchMedia("(max-width:860px)");
-  const aoMudar=()=>{if(!mq.matches)fecha(false);};
-  if(mq.addEventListener)mq.addEventListener("change",aoMudar);
+  /* painel é o menu completo em qualquer largura (2026-12-16) */
 
   /* smart header: some rolando para baixo, volta rolando para cima;
      no topo (e com o menu aberto) fica sempre visível */

@@ -884,3 +884,52 @@ html[data-tema="escuro"] .icone-app{box-shadow:7px 7px 0 #000}
 /* mockup é foto do app: tela sempre clara, mesmo no modo escuro do blog */
 .fone{--creme:#FFF6E9;--tinta:#17203A;--branco:#fff}
 .barra-compra a{align-self:center;white-space:nowrap}
+
+/* ===== cabeçalho enxuto (2026-12-16, prévia p/ Igor) =====
+   Uma linha: marca · 4 atalhos com ícone · busca/tema/App/menu.
+   O resto da navegação vive no painel agrupado. */
+.header-in{flex-wrap:nowrap;gap:22px;padding:10px 20px}
+.logo{display:flex;align-items:center;gap:11px;flex:none;font-size:21px;line-height:1}
+.logo-marca{width:40px;height:40px;flex:none;border:var(--borda);border-radius:12px;box-shadow:3px 3px 0 var(--tinta)}
+.logo .l2{color:var(--azul)}
+nav.menu{display:flex;flex:1;justify-content:center;gap:4px;margin:0}
+nav.menu a{display:flex;align-items:center;gap:8px;background:none;border:none;box-shadow:none;
+  border-radius:14px;padding:9px 13px;font-size:15px;color:var(--tinta)}
+nav.menu a .ic{width:21px;height:21px;color:var(--cor)}
+nav.menu a:hover{background:#fff;transform:none;box-shadow:inset 0 0 0 2.5px var(--tinta)}
+nav.menu a.ativo{background:var(--tinta);color:var(--creme)}
+nav.menu a.ativo .ic{color:var(--amarelo)}
+.header-acoes{display:flex;align-items:center;gap:9px;flex:none;margin-left:auto}
+.btn-icone{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;
+  background:var(--branco);border:var(--borda);box-shadow:2.5px 2.5px 0 var(--tinta);
+  color:var(--tinta);cursor:pointer;padding:0;text-decoration:none;transition:transform .12s,background .12s}
+.btn-icone .ic{width:20px;height:20px}
+.btn-icone:hover{background:var(--amarelo);transform:translate(-1px,-1px)}
+.cta-app{display:flex;align-items:center;gap:6px;text-decoration:none;background:var(--azul);color:#fff;
+  font-family:'Archivo',Arial,sans-serif;font-weight:800;font-size:15px;border:var(--borda);
+  border-radius:999px;padding:9px 16px;box-shadow:3px 3px 0 var(--tinta);transition:transform .12s}
+.cta-app b{color:var(--amarelo)}
+.cta-app:hover{transform:translate(-1px,-1px)}
+.btn-menu{display:flex;width:42px;height:42px;box-shadow:2.5px 2.5px 0 var(--tinta)}
+.menu-painel{padding:20px 20px 24px}
+.menu-painel-in{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.menu-painel .menu-grupo+.menu-grupo{margin-top:0}
+.menu-links{grid-template-columns:repeat(2,1fr)}
+@media(max-width:1020px){nav.menu a span{display:none}nav.menu a{padding:10px 12px}}
+@media(max-width:860px){
+  .header-in{gap:9px;padding:9px 14px}
+  nav.menu{display:none}
+  .logo{font-size:17px;gap:8px}
+  .logo-marca{width:34px;height:34px;border-radius:10px}
+  .btn-icone,.btn-menu{width:40px;height:40px}
+  .cta-app{padding:8px 13px;font-size:14px}
+  .menu-painel-in{grid-template-columns:1fr;gap:18px}
+}
+@media(max-width:430px){.logo-txt{display:none}.cta-app{padding:8px 12px}}
+html[data-tema="escuro"] nav.menu a{color:#FFF6E9;background:none;box-shadow:none}
+html[data-tema="escuro"] nav.menu a:hover{background:#1C2647;box-shadow:inset 0 0 0 2.5px #FFF6E9}
+html[data-tema="escuro"] nav.menu a.ativo{background:var(--amarelo);color:#17203A}
+html[data-tema="escuro"] nav.menu a.ativo .ic{color:#17203A}
+html[data-tema="escuro"] .btn-icone{background:#1C2647;color:#FFF6E9;box-shadow:2.5px 2.5px 0 #000}
+html[data-tema="escuro"] .btn-icone:hover{background:var(--amarelo);color:#17203A}
+html[data-tema="escuro"] .logo{color:#FFF6E9}
