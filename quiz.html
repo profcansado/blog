@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz do Professor — Professor Cansado</title>
 <meta name="description" content="Quiz rápido: BNCC, CAPES, CNPq, dias letivos e piso salarial. 6 perguntas com resultado compartilhável.">
-
+<link rel="canonical" href="https://profcansado.github.io/blog/quiz.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -18,12 +18,19 @@
 <script>try{if(localStorage.getItem("pc-tema")==="escuro")document.documentElement.dataset.tema="escuro"}catch(e){}</script>
 </head>
 <body>
-<header class="site"><div class="header-in">
+<header class="site" id="topo-site"><div class="header-in">
 <a class="logo" href="index.html">Professor<br><span class="l2">Cansado</span>
 <small>Dinâmicas · BNCC · Escola pública</small></a>
-<nav class="menu" aria-label="Seções do blog"><a href="index.html" class="">Início</a><a href="dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="noticias-da-educacao.html" class="">Notícias da Educação</a><a href="dicas-de-aula.html" class="">Dicas de Aula</a><a href="escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a><a href="dinamica.html" class="">✨ Gerador de Dinâmica</a><a href="leitura.html" class="">📚 Leitura</a><a href="ferramentas.html" class="">Ferramentas da Sala</a><a href="quiz.html" class="ativo">Quiz</a><a href="kit.html" class="">🧺 Kit da Semana</a><a href="favoritos.html" class=" fav">★ Favoritos</a></nav>
+<nav class="menu" aria-label="Seções do blog"><a href="index.html" class="">Início</a><a href="dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="noticias-da-educacao.html" class="">Notícias da Educação</a><a href="dicas-de-aula.html" class="">Dicas de Aula</a><a href="escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a><a href="dinamica.html" class="">✨ Gerador de Dinâmica</a><a href="leitura.html" class="">📚 Leitura</a><a href="ferramentas.html" class="">Ferramentas da Sala</a><a href="quiz.html" class="ativo" aria-current="page">Quiz</a><a href="kit.html" class="">🧺 Kit da Semana</a><a href="favoritos.html" class=" fav">★ Favoritos</a></nav>
+<button class="btn-menu" id="abrir-menu" type="button" aria-expanded="false" aria-controls="painel-menu" aria-label="Abrir menu">
+<span></span><span></span><span></span></button>
 <button class="btn-tema" id="alternar-tema" type="button" aria-label="Alternar modo escuro" title="Modo escuro">🌙</button>
-</div></header>
+</div>
+<nav class="menu-painel" id="painel-menu" aria-label="Menu principal" hidden>
+<div class="menu-grupo"><h2>Seções do blog</h2><div class="menu-links"><a href="index.html" class="">Início</a><a href="dinamicas-e-jogos.html" class="">Dinâmicas e Jogos</a><a href="planejamentos-e-bncc.html" class="">Planejamentos e BNCC</a><a href="noticias-da-educacao.html" class="">Notícias da Educação</a><a href="dicas-de-aula.html" class="">Dicas de Aula</a><a href="escola-publica-e-cansaco.html" class="">Escola Pública e Cansaço</a></div></div>
+<div class="menu-grupo"><h2>Ferramentas e acervo</h2><div class="menu-links"><a href="dinamica.html" class="">✨ Gerador de Dinâmica</a><a href="leitura.html" class="">📚 Leitura</a><a href="ferramentas.html" class="">Ferramentas da Sala</a><a href="quiz.html" class="ativo" aria-current="page">Quiz</a><a href="kit.html" class="">🧺 Kit da Semana</a><a href="favoritos.html" class=" fav">★ Favoritos</a></div></div>
+</nav></header>
+<div class="menu-fundo" id="menu-fundo" hidden></div>
 <div class="marquee" aria-hidden="true"><div class="trilho"><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span><span><b>Ferramentas da sala</b></span><span>Dinâmicas e jogos</span><span>Planejamentos BNCC</span><span>Notícias da educação</span><span>MEC · CAPES · CNPq</span><span>Escola pública real</span></div></div>
 
 <main class="wrap">
