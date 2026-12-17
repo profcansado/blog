@@ -84,6 +84,8 @@ nav.menu a.fav{background:var(--rosa)}
 .hero h1 .marcado{background:var(--amarelo);padding:0 10px;border:var(--borda);border-radius:14px;box-shadow:4px 4px 0 var(--tinta);display:inline-block;transform:rotate(-1.2deg)}
 .hero p.sub{font-size:clamp(17px,2.4vw,21px);font-weight:600;max-width:56ch;margin:0 0 26px;position:relative}
 .hero-acoes{display:flex;gap:12px;flex-wrap:wrap;position:relative}
+.hero-sem-acoes{padding-bottom:30px}
+.hero-sem-acoes p.sub{margin-bottom:0}
 .btn{display:inline-block;text-decoration:none;font-family:'Archivo',Arial,sans-serif;font-weight:800;font-size:16px;
   border:var(--borda);border-radius:999px;padding:13px 24px;box-shadow:4px 4px 0 var(--tinta);
   transition:transform .12s,box-shadow .12s;cursor:pointer;background:var(--branco);color:var(--tinta)}
@@ -132,6 +134,7 @@ nav.menu a.fav{background:var(--rosa)}
 @media(max-width:760px){
   .hero .formas{opacity:.25}
   .hero{padding:34px 0 30px}
+  .hero-sem-acoes{padding-bottom:24px}
 }
 
 /* bloco venda */
