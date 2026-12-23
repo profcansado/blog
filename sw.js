@@ -1,5 +1,5 @@
 /* Professor Cansado — PWA: cache do núcleo + runtime das páginas visitadas */
-const CACHE = "professor-cansado-8fd6d4e96a";
+const CACHE = "professor-cansado-2c99976f11";
 const NUCLEO = ["./", "index.html", "assets/style.css", "assets/app.js", "ferramentas.html", "leitura.html", "dinamica.html", "kit.html", "quiz.html", "dinamicas-e-jogos.html", "planejamentos-e-bncc.html", "noticias-da-educacao.html", "dicas-de-aula.html", "escola-publica-e-cansaco.html", "favoritos.html", "quem-sou-eu.html", "assets/foto-perfil.jpg", "manifest.webmanifest", "icon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(NUCLEO)).then(() => self.skipWaiting()));
